@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Japan trip companion</title>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#d9381e">
+<script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -35,7 +36,7 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 <header><div class="wrap">
 <div class="top"><div><h1>Japan trip</h1><div id="sub">25 Dec – 11 Jan · Tokyo, Fuji, Osaka, Kyoto, Nara, Okinawa</div></div>
 <div class="clocks"><div><small>Japan</small><span id="cj">--:--</span></div><div><small>India</small><span id="ci">--:--</span></div></div></div>
-<nav id="nav"><a href="#now">Now</a><a href="#days">Days</a><a href="#bookings">Bookings</a><a href="#prep">Prep</a></nav>
+<nav id="nav"><a href="#now">Now</a><a href="#days">Days</a><a href="#bookings">Bookings</a><a href="#prep">Prep</a><a href="#plan" id="navPlan" hidden>Change plan</a></nav>
 </div></header>
 
 <style>
@@ -107,9 +108,10 @@ section[data-v]{display:none}section[data-v].on{display:block}
 <h2 style="font-size:28px;font-weight:900">Bookings</h2>
 <div class="form">
 <h3 style="font-size:18px">Add a booking</h3>
-<p class="mute small" style="margin:6px 0 10px">Paste a confirmation email or text, or choose screenshots or photos of a receipt. Offline version: enter the details below, or send the booking to Claude to add it to data.json.</p>
-<textarea id="bkText" hidden></textarea><input id="bkFiles" type="file" hidden><span id="bkFn" hidden></span>
-<div class="row"><button id="bkRead" class="pri" hidden>Read booking</button><button id="bkManual">Enter manually</button></div>
+<p class="mute small" style="margin:6px 0 10px">Paste a confirmation email or text, or choose screenshots or photos of a receipt. Enter the details. Sunil can also paste text or add photos and let AI fill them in.</p>
+<div id="aiBk" hidden><textarea id="bkText" placeholder="Paste booking text here (optional)"></textarea>
+<div class="row" style="margin-top:10px"><label class="pill" style="min-height:44px;display:inline-flex;align-items:center;padding:0 14px;cursor:pointer">Choose photos<input id="bkFiles" type="file" accept="image/*" multiple hidden></label><span id="bkFn" class="mute small" style="align-self:center"></span></div></div>
+<div class="row"><button id="bkRead" class="pri" hidden>Read with AI</button><button id="bkManual">Enter manually</button></div>
 <div id="bkMsg" class="small"></div>
 <form id="bkForm" hidden>
 <div class="grid">
@@ -139,157 +141,226 @@ section[data-v]{display:none}section[data-v].on{display:block}
 <h2 style="font-size:28px;font-weight:900">Before the trip</h2>
 <div id="prepTop"></div>
 <div id="prepList"></div>
+<div class="note" id="who"></div>
+</section>
+<style>
+.login{max-width:420px;margin:30px auto}.login h2{font-size:30px;font-weight:900;margin-bottom:10px}
+.login label{display:flex;flex-direction:column;font-weight:700;font-size:14px;gap:4px;margin-top:12px}
+.login input{min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
+.chg{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:12px}
+.chg li{margin:2px 0}
+.sync{font-size:13px;margin-top:4px;opacity:.9}
+</style>
+<section data-v="login"><form class="login" id="loginForm"><h2>Sign in</h2><p class="mute">For Sunil and Umashankar only.</p>
+<label>Email<input id="lEmail" type="email" autocomplete="username" required></label>
+<label>Password<input id="lPass" type="password" autocomplete="current-password" required></label>
+<div class="row"><button class="pri" type="submit">Sign in</button></div><p id="lMsg" class="small"></p></form></section>
+
+<section data-v="plan">
+<h2 style="font-size:28px;font-weight:900">Change plan</h2>
+<p class="mute small">Describe the change in plain words, for example: "Skip Nara on 5 Jan, do Universal Studios instead" or "We're tired, make 29 Dec morning lighter". AI proposes the new days; nothing changes until you tap Apply.</p>
+<div class="form"><textarea id="pcText" placeholder="What changed?"></textarea>
+<div class="row"><button id="pcGo" class="pri">Propose change</button></div><div id="pcMsg" class="small" style="margin-top:10px"></div></div>
+<div id="pcOut"></div>
+<h3 style="font-size:18px;margin-top:26px">Change history</h3><div id="pcHist" class="small"></div>
 </section>
 </main>
 
+<script src="supabase.js"></script>
 <script>
 {
 const OFF={IST:330,SGT:480,JST:540};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let DAYS=[],BK=[],PREP=[],DONE={},db=null,sel=null,stops=[];
-const abs=(date,hm,tz)=>{const[y,m,d]=date.split('-').map(Number),[h,mi]=hm.split(':').map(Number);return Date.UTC(y,m-1,d,h,mi)-OFF[tz]*6e4};
+let DAYS=[],BK=[],PREP=[],DONE={},ME=null,sel=null,stops=[],sb=null,PROPOSAL=null;
+const abs=(date,hm,tz)=>{const[y,m,d]=date.split('-').map(Number),[h,mi]=hm.split(':').map(Number);return Date.UTC(y,m-1,d,h,mi)-OFF[tz||'JST']*6e4};
 const fmt=(ms,tz)=>{const d=new Date(ms+OFF[tz]*6e4);return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')};
 const dateIn=(ms,tz)=>{const d=new Date(ms+OFF[tz]*6e4);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')};
-const dlabel=s=>{const[y,m,d]=s.split('-').map(Number);const dt=new Date(Date.UTC(y,m-1,d));return dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})};
-const dur=ms=>{const m=Math.round(ms/6e4);if(m<60)return m+' min';const h=Math.floor(m/60);if(h<48)return h+' h '+(m%60?m%60+' min':'');return Math.floor(h/24)+' days'};
-const maps=s=>s.lat?`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}&travelmode=transit`:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.place||s.title);
+const dlabel=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d)).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})};
+const dur=ms=>{const m=Math.round(ms/6e4);if(m<60)return m+' min';const h=Math.floor(m/60);if(h<48)return h+' h'+(m%60?' '+m%60+' min':'');return Math.floor(h/24)+' days'};
+const maps=s=>s.lat?`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}&travelmode=transit`:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.place||s.title||'');
+const isAdmin=()=>ME&&ME.role==='admin';
 
-function build(){
-  stops=[];
-  DAYS.forEach(d=>d.stops.forEach(s=>{const a=abs(d.date,s.start,s.tz);let b=abs(d.date,s.end,s.endTz||s.tz);while(b<=a)b+=864e5;stops.push({...s,date:d.date,a,b})}));
-  stops.sort((x,y)=>x.a-y.a);
+// ---------- local cache + outbox (offline) ----------
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(_){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
+let OUT=LS.get('jt-out',[]);
+function useData(c){if(!c)return;DAYS=(c.days||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));BK=c.bookings||[];PREP=c.prep||[];DONE={};(c.done||[]).forEach(x=>DONE[x.stop_id]=1);ME=c.me||ME;
+  OUT.forEach(o=>{if(o.t==='done'){if(o.op==='del')delete DONE[o.key];else DONE[o.row.stop_id]=1}if(o.t==='prep'){const p=PREP.find(x=>x.id===o.key);if(p)p.done=o.row.done}if(o.t==='bookings'){if(o.op==='del')BK=BK.filter(b=>b.id!==o.key);else{BK=BK.filter(b=>b.id!==o.row.id);BK.push(o.row)}}});
+  if(!sel&&DAYS.length){const td=dateIn(Date.now(),'JST');sel=(DAYS.find(d=>d.date===td)||DAYS.find(d=>d.date>td)||DAYS[0]).date}}
+function queue(o){OUT=OUT.filter(x=>!(x.t===o.t&&x.key===o.key));OUT.push(o);LS.set('jt-out',OUT);useData(LS.get('jt-cache',null));renderAll();flush()}
+async function flush(){
+  if(!sb||!navigator.onLine)return;
+  while(OUT.length){const o=OUT[0];let r;
+    try{
+      if(o.t==='done')r=o.op==='del'?await sb.from('done').delete().eq('stop_id',o.key):await sb.from('done').upsert(o.row);
+      else if(o.t==='prep')r=await sb.from('prep').update({done:o.row.done,updated_at:new Date().toISOString()}).eq('id',o.key);
+      else if(o.t==='bookings')r=o.op==='del'?await sb.from('bookings').delete().eq('id',o.key):await sb.from('bookings').upsert(o.row);
+    }catch(_){return}
+    if(r&&r.error&&/fetch|network/i.test(r.error.message||''))return;
+    OUT.shift();LS.set('jt-out',OUT);
+  }
+  setSync();
 }
-function tick(){
-  const n=Date.now();$('cj').textContent=fmt(n,'JST');$('ci').textContent=fmt(n,'IST');
+async function pull(){
+  if(!sb||!navigator.onLine){setSync();return}
+  await flush();
+  try{
+    const uid=(await sb.auth.getSession()).data.session?.user?.id;if(!uid)return;
+    const [d,b,p,t,me]=await Promise.all([sb.from('days').select('*').order('date'),sb.from('bookings').select('*'),sb.from('prep').select('*'),sb.from('done').select('stop_id'),sb.from('profiles').select('name,role').eq('id',uid).single()]);
+    const e=[d,b,p,t,me].find(x=>x.error);if(e)throw e.error;
+    const c={days:d.data,bookings:b.data.map(x=>({...x,date:x.date,endDate:x.end_date||'',endTime:x.end_time||''})),prep:p.data,done:t.data,me:{...me.data,id:uid},at:Date.now()};
+    LS.set('jt-cache',c);useData(c);$('load').hidden=true;renderAll();route();
+  }catch(_){}
+  setSync();
 }
-function bkFor(date){return BK.filter(b=>b.date===date||(b.type==='hotel'&&b.endDate&&b.date<date&&date<b.endDate)||(b.endDate===date&&b.type==='hotel'))}
+function setSync(){const c=LS.get('jt-cache',null);const s=$('sync');if(!s)return;
+  s.textContent=(navigator.onLine?'Online':'Offline')+(c?' · synced '+new Date(c.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')+(OUT.length?' · '+OUT.length+' change(s) waiting':'')}
+
+// ---------- rendering ----------
+function build(){stops=[];DAYS.forEach(d=>(d.stops||[]).forEach(s=>{const a=abs(d.date,s.start,s.tz);let b=abs(d.date,s.end,s.endTz||s.tz);while(b<=a)b+=864e5;stops.push({...s,date:d.date,a,b})}));stops.sort((x,y)=>x.a-y.a)}
+function tick(){const n=Date.now();$('cj').textContent=fmt(n,'JST');$('ci').textContent=fmt(n,'IST')}
+function bkFor(date){return BK.filter(b=>b.date===date||(b.type==='hotel'&&b.endDate&&b.date<date&&date<=b.endDate))}
+function canEdit(b){return isAdmin()||(ME&&b.added_by&&b.added_by===ME.id)}
 function bkHtml(b,del){
-  return `<div class="bk"><span class="pill${b.status==='confirmed'?'':' r'}">${esc(b.type)}${b.status&&b.status!=='confirmed'?' · '+esc(b.status):''}</span>
-  <h3>${esc(b.title)}</h3>
+  return `<div class="bk"><span class="pill">${esc(b.type)}</span><h3>${esc(b.title)}</h3>
   <div class="small">${esc(dlabel(b.date))}${b.time?' '+esc(b.time):''}${b.endDate?' → '+esc(dlabel(b.endDate))+(b.endTime?' '+esc(b.endTime):''):''}</div>
   ${b.ref?`<div class="small">Ref <b>${esc(b.ref)}</b></div>`:''}${b.place?`<div class="small mute">${esc(b.place)}</div>`:''}${b.notes?`<div class="small mute">${esc(b.notes)}</div>`:''}
-  <div class="acts">${b.place?`<a href="${esc(maps({place:b.place}))}" target="_blank" rel="noopener">Directions</a>`:''}${b.ref?`<button data-copy="${esc(b.ref)}">Copy ref</button>`:''}${del&&db?`<button data-del="${esc(b.id)}">Delete</button>`:''}</div></div>`;
+  <div class="acts">${b.place?`<a href="${esc(maps({place:b.place}))}" target="_blank" rel="noopener">Directions</a>`:''}${b.ref?`<button data-copy="${esc(b.ref)}">Copy ref</button>`:''}${del&&canEdit(b)?`<button data-del="${esc(b.id)}">Delete</button>`:''}</div></div>`;
 }
 function renderNow(){
   const n=Date.now();
-  if(!stops.length){$('hero').innerHTML='<h2>No plan yet</h2>';return}
-  const cur=stops.find(s=>s.a<=n&&n<s.b), nx=stops.filter(s=>s.a>n&&!DONE[s.id]).slice(0,3);
-  let h;
-  if(n<stops[0].a){
-    const pd=PREP.filter(p=>p.done).length;
-    h=`<div class="lab">Trip starts in</div><h2>${esc(dur(stops[0].a-n))}</h2><div class="pl">${esc(stops[0].title)} · ${esc(dlabel(stops[0].date))} ${esc(stops[0].start)} IST</div>
-    <div class="meta">Prep done: ${pd} of ${PREP.length}</div><div class="row"><a class="go" href="#prep">Open checklist</a></div>`;
-  }else if(cur){
-    h=`<div class="lab">Now · until ${esc(fmt(cur.b,cur.endTz||cur.tz))} ${esc(cur.endTz||cur.tz)}</div><h2>${esc(cur.title)}</h2><div class="pl">${esc(cur.place)}</div>
+  if(!stops.length){$('hero').innerHTML='<h2>No plan loaded</h2><div class="sync" id="sync"></div>';setSync();return}
+  const cur=stops.find(s=>s.a<=n&&n<s.b),nx=stops.filter(s=>s.a>n&&!DONE[s.id]).slice(0,3);let h;
+  if(n<stops[0].a){const pd=PREP.filter(p=>p.done).length;
+    h=`<div class="lab">Trip starts in</div><h2>${esc(dur(stops[0].a-n))}</h2><div class="pl">${esc(stops[0].title)} · ${esc(dlabel(stops[0].date))} ${esc(stops[0].start)} IST</div><div class="meta">Prep done: ${pd} of ${PREP.length}</div><div class="row"><a class="go" href="#prep">Open checklist</a></div>`}
+  else if(cur){h=`<div class="lab">Now · until ${esc(fmt(cur.b,cur.endTz||cur.tz))} ${esc(cur.endTz||cur.tz)}</div><h2>${esc(cur.title)}</h2><div class="pl">${esc(cur.place)}</div>
     ${cur.how?`<div class="meta">${esc(cur.how)}${cur.cost?' · '+esc(cur.cost):''}</div>`:''}${cur.food?`<div class="meta">Food: ${esc(cur.food)}</div>`:''}
-    <div class="row"><a class="go" href="${esc(maps(cur))}" target="_blank" rel="noopener">Go: directions</a>${db?`<button class="go ghost" data-done="${esc(cur.id)}">${DONE[cur.id]?'Undo done':'Mark done'}</button>`:''}</div>`;
-  }else if(n>stops[stops.length-1].b){
-    h=`<div class="lab">Trip complete</div><h2>Welcome home</h2>`;
-  }else{
-    const f=nx[0];
-    h=`<div class="lab">Free time · next in ${esc(dur(f.a-n))}</div><h2>${esc(f.title)}</h2><div class="pl">${esc(f.place)} · ${esc(f.start)} ${esc(f.tz)}</div>
-    ${f.how?`<div class="meta">${esc(f.how)}</div>`:''}<div class="row"><a class="go" href="${esc(maps(f))}" target="_blank" rel="noopener">Go: directions</a></div>`;
-  }
-  $('hero').innerHTML=h;
+    <div class="row"><a class="go" href="${esc(maps(cur))}" target="_blank" rel="noopener">Go: directions</a><button class="go ghost" data-done="${esc(cur.id)}">${DONE[cur.id]?'Undo done':'Mark done'}</button></div>`}
+  else if(n>stops[stops.length-1].b){h='<div class="lab">Trip complete</div><h2>Welcome home</h2>'}
+  else{const f=nx[0]||stops.find(s=>s.a>n);h=`<div class="lab">Free time · next in ${esc(dur(f.a-n))}</div><h2>${esc(f.title)}</h2><div class="pl">${esc(f.place)} · ${esc(f.start)} ${esc(f.tz)}</div>${f.how?`<div class="meta">${esc(f.how)}</div>`:''}<div class="row"><a class="go" href="${esc(maps(f))}" target="_blank" rel="noopener">Go: directions</a></div>`}
+  $('hero').innerHTML=h+'<div class="sync" id="sync"></div>';setSync();
   $('nexts').innerHTML=nx.filter(s=>!cur||s.id!==cur.id).map((s,i)=>`<div class="next"><span class="pill">${i?'Later':'Next'} · ${esc(dlabel(s.date))} ${esc(s.start)} ${esc(s.tz)} · in ${esc(dur(s.a-n))}</span><h3>${esc(s.title)}</h3><div class="small mute">${esc(s.place)}</div>${s.how?`<div class="small">${esc(s.how)}${s.cost?' · '+esc(s.cost):''}</div>`:''}<div class="acts"><a href="${esc(maps(s))}" target="_blank" rel="noopener">Directions</a></div></div>`).join('');
-  const td=dateIn(n,'JST'),bks=bkFor(td);
-  $('todayBk').innerHTML=bks.length?`<h3 style="margin:22px 0 0;font-size:18px">Today's bookings</h3>`+bks.map(b=>bkHtml(b)).join(''):'';
+  const bks=bkFor(dateIn(n,'JST'));$('todayBk').innerHTML=bks.length?'<h3 style="margin:22px 0 0;font-size:18px">Today\'s bookings</h3>'+bks.map(b=>bkHtml(b)).join(''):'';
 }
-function renderBar(){
-  $('dayBar').innerHTML=DAYS.map(d=>`<button data-day="${esc(d.date)}" aria-pressed="${d.date===sel}"><b>${esc(dlabel(d.date))}</b><span class="small">Day ${esc(d.n)}</span></button>`).join('');
-}
-function renderDay(){
-  const d=DAYS.find(x=>x.date===sel);if(!d){$('dayBody').innerHTML='';return}
-  const n=Date.now(),bks=bkFor(d.date);
-  $('dayBody').innerHTML=`<div class="dh"><h2>${esc(d.title)}</h2><div class="mute">${esc(dlabel(d.date))} · Night: ${esc(d.night)}</div></div>
-  ${bks.map(b=>bkHtml(b)).join('')}
-  ${stops.filter(s=>s.date===d.date).map(s=>{const now=s.a<=n&&n<s.b;const tz=s.tz;const ist=tz==='JST'?`<small>${esc(fmt(s.a,'IST'))} IST</small>`:`<small>${esc(tz)}</small>`;
-   return `<div class="st${now?' now':''}${DONE[s.id]?' done':''}"><div class="t">${esc(s.start)}<small>–${esc(s.end)}</small>${ist}</div><div>
-   <div class="k${s.kind==='work'?' work':''}">${esc({see:'See',food:'Eat',move:'Travel',flight:'Flight',rest:'Rest',work:'Work'}[s.kind]||'')}${now?' · Now':''}</div>
-   <h3>${esc(s.title)}</h3><div class="small mute">${esc(s.place)}</div>
-   ${s.how?`<div class="small">${esc(s.how)}${s.cost?' · '+esc(s.cost):''}</div>`:''}${s.food?`<div class="small">Food: ${esc(s.food)}</div>`:''}
-   <div class="acts">${s.kind!=='work'?`<a href="${esc(maps(s))}" target="_blank" rel="noopener">Directions</a>`:''}${db?`<button data-done="${esc(s.id)}">${DONE[s.id]?'Undo':'Done'}</button>`:''}</div></div></div>`}).join('')}`;
-}
-function renderBk(){
-  const l=[...BK].sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
-  $('bkList').innerHTML=l.length?l.map(b=>bkHtml(b,true)).join(''):'<p class="mute">No bookings yet.</p>';
-}
-function renderPrep(){
-  const pd=PREP.filter(p=>p.done).length;
+function renderBar(){$('dayBar').innerHTML=DAYS.map((d,i)=>`<button data-day="${esc(d.date)}" aria-pressed="${d.date===sel}"><b>${esc(dlabel(d.date))}</b><span class="small">Day ${i+1}</span></button>`).join('')}
+const KIND={see:'See',food:'Eat',move:'Travel',flight:'Flight',rest:'Rest',work:'Work'};
+function stopsHtml(date,list,n,interactive){return list.map(s=>{const now=interactive&&s.a<=n&&n<s.b;const ist=s.tz==='JST'?`<small>${esc(fmt(abs(date,s.start,'JST'),'IST'))} IST</small>`:`<small>${esc(s.tz)}</small>`;
+  return `<div class="st${now?' now':''}${interactive&&DONE[s.id]?' done':''}"><div class="t">${esc(s.start)}<small>–${esc(s.end)}</small>${ist}</div><div>
+  <div class="k${s.kind==='work'?' work':''}">${esc(KIND[s.kind]||'')}${now?' · Now':''}</div><h3>${esc(s.title)}</h3><div class="small mute">${esc(s.place)}</div>
+  ${s.how?`<div class="small">${esc(s.how)}${s.cost?' · '+esc(s.cost):''}</div>`:''}${s.food?`<div class="small">Food: ${esc(s.food)}</div>`:''}
+  ${interactive?`<div class="acts">${s.kind!=='work'?`<a href="${esc(maps(s))}" target="_blank" rel="noopener">Directions</a>`:''}<button data-done="${esc(s.id)}">${DONE[s.id]?'Undo':'Done'}</button></div>`:''}</div></div>`}).join('')}
+function renderDay(){const d=DAYS.find(x=>x.date===sel);if(!d){$('dayBody').innerHTML='';return}
+  $('dayBody').innerHTML=`<div class="dh"><h2>${esc(d.title)}</h2><div class="mute">${esc(dlabel(d.date))} · Night: ${esc(d.night)}</div></div>${bkFor(d.date).map(b=>bkHtml(b)).join('')}${stopsHtml(d.date,stops.filter(s=>s.date===d.date),Date.now(),true)}`}
+function renderBk(){const l=[...BK].sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));$('bkList').innerHTML=l.length?l.map(b=>bkHtml(b,true)).join(''):'<p class="mute">No bookings yet.</p>'}
+function renderPrep(){const pd=PREP.filter(p=>p.done).length;
   $('prepTop').innerHTML=`<div class="small">${pd} of ${PREP.length} done</div><div class="bar"><i style="width:${PREP.length?pd/PREP.length*100:0}%"></i></div>`;
-  const g={};[...PREP].sort((a,b)=>a.order-b.order).forEach(p=>(g[p.group]=g[p.group]||[]).push(p));
-  $('prepList').innerHTML=Object.entries(g).map(([k,v])=>`<h3>${esc(k)}</h3>`+v.map(p=>`<label class="ck${p.done?' d':''}"><input type="checkbox" data-prep="${esc(p.id)}" ${p.done?'checked':''} ${db?'':'disabled'}><span>${esc(p.text)}</span></label>`).join('')).join('');
+  const g={};[...PREP].sort((a,b)=>a.ord-b.ord).forEach(p=>(g[p.grp]=g[p.grp]||[]).push(p));
+  $('prepList').innerHTML=Object.entries(g).map(([k,v])=>`<h3>${esc(k)}</h3>`+v.map(p=>`<label class="ck${p.done?' d':''}"><input type="checkbox" data-prep="${esc(p.id)}" ${p.done?'checked':''}><span>${esc(p.text)}</span></label>`).join('')).join('');
+  $('who').innerHTML=ME?`Signed in as <b>${esc(ME.name||'')}</b> (${esc(ME.role)}) <button id="logout" style="margin-left:8px">Sign out</button>`:'';
 }
-function renderAll(){build();renderNow();renderBar();renderDay();renderBk();renderPrep()}
+function renderAll(){build();renderNow();renderBar();renderDay();renderBk();renderPrep();$('navPlan').hidden=!isAdmin();$('aiBk').hidden=!isAdmin();$('bkRead').hidden=!isAdmin()}
 
 function route(){
-  const v=(location.hash||'#now').slice(1);const ok=['now','days','bookings','prep'].includes(v)?v:'now';
-  document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===ok));
-  document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(ok==='days'){const b=document.querySelector(`[data-day="${sel}"]`);b&&b.scrollIntoView({inline:'center',block:'nearest'})}
+  const signed=!!LS.get('jt-cache',null)&&!!ME;
+  let v=(location.hash||'#now').slice(1);
+  if(!signed)v='login';else if(!['now','days','bookings','prep','plan'].includes(v)||(v==='plan'&&!isAdmin()))v='now';
+  document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
+  document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  $('nav').style.visibility=v==='login'?'hidden':'visible';
+  if(v==='plan')loadHist();
 }
 addEventListener('hashchange',route);
 
+// ---------- actions ----------
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.day){sel=t.dataset.day;renderBar();renderDay();return}
   if(t.dataset.copy){try{await navigator.clipboard.writeText(t.dataset.copy);t.textContent='Copied'}catch(_){t.textContent=t.dataset.copy}return}
-  if(t.dataset.done&&db){const id=t.dataset.done;try{if(DONE[id])await db.doc('done/'+id).delete();else await db.doc('done/'+id).set({done:true,at:Date.now()})}catch(_){}return}
-  if(t.dataset.del&&db){if(t.dataset.sure){try{await db.doc('bookings/'+t.dataset.del).delete()}catch(_){}}else{t.dataset.sure=1;t.textContent='Tap again to delete'}return}
+  if(t.dataset.done){const id=t.dataset.done;queue(DONE[id]?{t:'done',op:'del',key:id}:{t:'done',op:'up',key:id,row:{stop_id:id,by:ME&&ME.id,at:new Date().toISOString()}});return}
+  if(t.dataset.del){if(t.dataset.sure)queue({t:'bookings',op:'del',key:t.dataset.del});else{t.dataset.sure=1;t.textContent='Tap again to delete'}return}
+  if(t.id==='logout'){await sb.auth.signOut().catch(()=>{});try{localStorage.removeItem('jt-cache');localStorage.removeItem('jt-out')}catch(_){}OUT=[];ME=null;DAYS=[];location.hash='#now';route();return}
+  if(t.dataset.apply!==undefined)applyProposal();
+  if(t.dataset.discard!==undefined){PROPOSAL=null;$('pcOut').innerHTML='';$('pcMsg').textContent='Discarded.'}
 });
-document.addEventListener('change',async e=>{
-  const c=e.target;if(c.dataset&&c.dataset.prep&&db){try{await db.doc('prep/'+c.dataset.prep).update({done:c.checked})}catch(_){c.checked=!c.checked}}
+document.addEventListener('change',e=>{const c=e.target;if(c.dataset&&c.dataset.prep)queue({t:'prep',op:'up',key:c.dataset.prep,row:{done:c.checked}})});
+
+// login
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('lMsg');
+  if(!sb){m.textContent='Setup missing: config.js';return}
+  if(!navigator.onLine){m.textContent='Connect to the internet to sign in the first time.';return}
+  m.textContent='Signing in…';
+  const {error}=await sb.auth.signInWithPassword({email:$('lEmail').value.trim(),password:$('lPass').value});
+  if(error){m.textContent='Sign-in failed: '+error.message;return}
+  m.textContent='';await pull();if(!ME)m.textContent='Signed in, but this account has no access. Ask Sunil.';location.hash='#now';route();
 });
 
 // bookings form
-const F=['type','title','date','time','endDate','endTime','ref','place','notes'];
-let editId=null;
-function fill(o){F.forEach(k=>{const el=$('f_'+k);el.value=o[k]||(k==='type'?'hotel':'')});$('bkForm').hidden=false}
+const F=[['type','type'],['title','title'],['date','date'],['time','time'],['endDate','end_date'],['endTime','end_time'],['ref','ref'],['place','place'],['notes','notes']];
+function fill(o){F.forEach(([k,c])=>{$('f_'+k).value=o[c]??o[k]??(k==='type'?'hotel':'')});$('bkForm').hidden=false}
 $('bkFiles').addEventListener('change',()=>{const n=$('bkFiles').files.length;$('bkFn').textContent=n?n+' photo'+(n>1?'s':'')+' chosen':''});
-$('bkManual').addEventListener('click',()=>{editId=null;fill({});$('bkMsg').textContent=''});
+$('bkManual').addEventListener('click',()=>{fill({});$('bkMsg').textContent=''});
 $('bkCancel').addEventListener('click',()=>{$('bkForm').hidden=true});
-$('bkRead').addEventListener('click',async()=>{
-  const msg=$('bkMsg'),txt=$('bkText').value.trim(),files=[...$('bkFiles').files];
-  if(!txt&&!files.length){msg.textContent='Paste some text or choose a photo first.';return}
-  const sample=await claude.use('sample').catch(()=>null);
-  if(!sample){msg.textContent='Automatic reading is not available here. Use "Enter manually".';return}
-  msg.textContent='Reading booking…';
-  try{
-    const lim=await sample.limits().catch(()=>({}));
-    if(files.length&&!lim.images){msg.textContent='Photo reading is not available here. Paste the text instead, or enter manually.';return}
-    const prompt=`Extract ONE travel booking from the text and/or images for a Japan trip (25 Dec 2026 to 11 Jan 2027). Reply with only a JSON object with keys: type (one of hotel, train, bus, flight, ticket, tour, other), title (short, e.g. hotel name or "Shinkansen Mishima → Shin-Osaka"), date (YYYY-MM-DD; check-in or departure), time (HH:MM 24h local, or ""), endDate (YYYY-MM-DD check-out or arrival, or ""), endTime (HH:MM or ""), ref (booking/confirmation number or ""), place (full address or station/airport name), notes (one short line: seats, room, guests, baggage, price). Use "" for anything not stated; never invent.\n\nText:\n${txt||'(none, see images)'}`;
-    const v=await sample.json(prompt,files.length?{images:files}:{});
-    editId=null;fill(v||{});msg.textContent='Check the details, then save.';
-  }catch(err){msg.textContent=err&&err.code==='rate_limited'?'Too many requests, try again in a minute.':err&&err.code==='not_granted'?'Reading was not allowed. Use "Enter manually".':'Could not read it. Try clearer photos, or enter manually.'}
+function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res({mime:'image/jpeg',data:c.toDataURL('image/jpeg',.82).split(',')[1]})};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+$('bkRead').addEventListener('click',async()=>{const msg=$('bkMsg');
+  if(!navigator.onLine){msg.textContent='AI needs internet. Enter manually, it will sync later.';return}
+  const text=$('bkText').value.trim(),files=[...$('bkFiles').files].slice(0,4);
+  if(!text&&!files.length){msg.textContent='Paste text or choose a photo first.';return}
+  msg.textContent='Reading booking with AI…';
+  try{const images=await Promise.all(files.map(shrink));
+    const {data,error}=await sb.functions.invoke('ai',{body:{kind:'booking',text,images}});
+    if(error||data.error)throw new Error((data&&data.error)||error.message);
+    fill(data);msg.textContent='Check the details, then save.'}catch(err){msg.textContent='Could not read it: '+err.message}
 });
-$('bkForm').addEventListener('submit',async e=>{
-  e.preventDefault();if(!db){$('bkMsg').textContent='Saving needs you to be signed in.';return}
-  const o={status:'confirmed',addedAt:Date.now()};F.forEach(k=>o[k]=$('f_'+k).value.trim());
+$('bkForm').addEventListener('submit',e=>{e.preventDefault();
+  const o={};F.forEach(([k,c])=>o[c]=$('f_'+k).value.trim()||null);
   if(!o.title||!o.date){$('bkMsg').textContent='Title and date are needed.';return}
-  const id=editId||('b'+Date.now().toString(36));
-  try{await db.doc('bookings/'+id).set(o);$('bkForm').hidden=true;$('bkText').value='';$('bkFiles').value='';$('bkFn').textContent='';$('bkMsg').textContent='Saved. It now shows on '+dlabel(o.date)+'.'}catch(_){$('bkMsg').textContent='Could not save. Try again.'}
+  const row={id:'b'+Date.now().toString(36),...o,status:'confirmed',added_by:ME.id,endDate:o.end_date||'',endTime:o.end_time||''};
+  const dbRow={...row};delete dbRow.endDate;delete dbRow.endTime;
+  queue({t:'bookings',op:'up',key:row.id,row:dbRow});
+  $('bkForm').hidden=true;$('bkText').value='';$('bkFiles').value='';$('bkFn').textContent='';
+  $('bkMsg').textContent='Saved for '+dlabel(o.date)+(navigator.onLine?'.':'. It will sync when you are online.');
 });
 
-// data (offline: data.json + changes saved on this phone)
-const LK='jt-local';let LOCAL={done:{},prep:{},bookings:{},deleted:{}},BASE=null;
-try{LOCAL=Object.assign(LOCAL,JSON.parse(localStorage.getItem(LK)||'{}'))}catch(_){}
-const saveL=()=>{try{localStorage.setItem(LK,JSON.stringify(LOCAL))}catch(_){}};
-function merge(){if(!BASE)return;
-  DAYS=[...BASE.days].sort((a,b)=>a.date.localeCompare(b.date));
-  PREP=BASE.prep.map(p=>({...p,done:p.id in LOCAL.prep?LOCAL.prep[p.id]:p.done}));
-  BK=[...BASE.bookings.filter(b=>!LOCAL.deleted[b.id]&&!LOCAL.bookings[b.id]),...Object.entries(LOCAL.bookings).map(([id,b])=>({...b,id}))];
-  DONE={...LOCAL.done};
-  if(!sel&&DAYS.length){const td=dateIn(Date.now(),'JST');sel=(DAYS.find(d=>d.date===td)||DAYS.find(d=>d.date>td)||DAYS[0]).date}
-  $('load').hidden=true;renderAll();route()}
-db={doc:p=>{const[c,id]=p.split('/');const done=()=>{saveL();merge()};return{
-  set:async o=>{if(c==='done')LOCAL.done[id]=1;if(c==='bookings')LOCAL.bookings[id]=o;done()},
-  update:async o=>{if(c==='prep')LOCAL.prep[id]=o.done;done()},
-  delete:async()=>{if(c==='done')delete LOCAL.done[id];if(c==='bookings'){delete LOCAL.bookings[id];LOCAL.deleted[id]=1}done()}}}};
-try{const c=localStorage.getItem('jt-data');if(c){BASE=JSON.parse(c);merge()}}catch(_){}
-fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{BASE=j;try{localStorage.setItem('jt-data',JSON.stringify(j))}catch(_){}merge()}).catch(()=>{if(!BASE)$('load').textContent='Open once with internet to load the trip.'});
+// change plan (admin)
+$('pcGo').addEventListener('click',async()=>{const msg=$('pcMsg'),c=$('pcText').value.trim();
+  if(!c){msg.textContent='Describe the change first.';return}
+  if(!navigator.onLine){msg.textContent='AI needs internet. Try again when online.';return}
+  msg.textContent='Asking AI for a new plan… (10–30 s)';$('pcOut').innerHTML='';
+  try{const {data,error}=await sb.functions.invoke('ai',{body:{kind:'plan',comment:c,now:new Date(Date.now()+OFF.JST*6e4).toISOString().slice(0,16)}});
+    if(error||data.error)throw new Error((data&&data.error)||error.message);
+    PROPOSAL={...data,comment:c};msg.textContent='';
+    const days=data.days||[];
+    $('pcOut').innerHTML=`<div class="chg"><b>Proposed change</b><p>${esc(data.summary)}</p>
+    ${days.map(d=>`<div class="dh"><h2 style="font-size:22px">${esc(dlabel(d.date))}: ${esc(d.title)}</h2><div class="mute small">Night: ${esc(d.night||'')}</div></div>${stopsHtml(d.date,(d.stops||[]),0,false)}`).join('')}
+    ${(data.bookings_add||[]).map(b=>bkHtml({...b,endDate:b.end_date,endTime:b.end_time})).join('')}
+    ${days.length||(data.bookings_add||[]).length?'<div class="row"><button class="pri" data-apply>Apply</button><button data-discard>Discard</button></div>':''}</div>`;
+  }catch(err){msg.textContent='AI request failed: '+err.message}
+});
+async function applyProposal(){const P=PROPOSAL;if(!P)return;const msg=$('pcMsg');msg.textContent='Applying…';
+  try{
+    const rows=(P.days||[]).map(d=>{const old=DAYS.find(x=>x.date===d.date);const used=new Set((d.stops||[]).map(s=>s.id).filter(Boolean));let k=0;
+      const st=(d.stops||[]).map(s=>{if(s.id)return s;let id;do{id=d.date+'-n'+(++k)}while(used.has(id));used.add(id);return{...s,id}});
+      return{date:d.date,n:old?old.n:null,title:d.title||(old&&old.title)||'',night:d.night||(old&&old.night)||'',stops:st,updated_at:new Date().toISOString()}});
+    if(rows.length){const r=await sb.from('days').upsert(rows);if(r.error)throw r.error}
+    for(const b of P.bookings_add||[]){const r=await sb.from('bookings').insert({id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),type:b.type,title:b.title,date:b.date,time:b.time||null,end_date:b.end_date||null,end_time:b.end_time||null,ref:b.ref||null,place:b.place||null,notes:b.notes||null,status:'confirmed',added_by:ME.id});if(r.error)throw r.error}
+    await sb.from('changes').insert({by:ME.id,comment:P.comment,summary:P.summary,proposal:P,status:'applied'});
+    PROPOSAL=null;$('pcOut').innerHTML='';$('pcText').value='';msg.textContent='Applied. Both phones will update when they next sync.';await pull();loadHist();
+  }catch(err){msg.textContent='Could not apply: '+err.message}
+}
+async function loadHist(){if(!isAdmin()||!navigator.onLine||!sb)return;
+  const {data}=await sb.from('changes').select('comment,summary,created_at').order('created_at',{ascending:false}).limit(20);
+  $('pcHist').innerHTML=(data||[]).map(c=>`<div class="chg"><b>${esc(new Date(c.created_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</b>: ${esc(c.comment)}<div class="mute">${esc(c.summary)}</div></div>`).join('')||'<p class="mute">No changes yet.</p>'}
+
+// ---------- start ----------
+const cache=LS.get('jt-cache',null);if(cache){useData(cache);$('load').hidden=true;renderAll()}
+try{if(window.supabase&&window.JT_CONFIG&&JT_CONFIG.url&&!/YOUR/.test(JT_CONFIG.url))sb=supabase.createClient(JT_CONFIG.url,JT_CONFIG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'jt-auth'}})}catch(_){}
+if(!sb&&!cache){$('load').textContent='Open once with internet to finish setup.'}
+route();
+(async()=>{if(!sb)return;const {data}=await sb.auth.getSession();if(data.session){await pull()}else{$('load').hidden=true;route()}})();
+addEventListener('online',()=>pull());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+tick();setInterval(()=>{tick();if(stops.length)renderNow()},30000);setInterval(()=>pull(),120000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-tick();setInterval(()=>{tick();if(stops.length)renderNow()},30000);route();
 }
 </script>
 </body>

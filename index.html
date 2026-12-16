@@ -21,7 +21,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>
-main{padding:22px 0 120px}
+main{padding:22px 0 calc(130px + env(safe-area-inset-bottom))!important}
 .hero{background:var(--glass)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 0 0 1px #43e7ff22 inset,0 20px 50px #0008;position:relative;overflow:hidden}
 .hero::before{content:"";position:absolute;inset:-1px;border-radius:18px;padding:1px;background:linear-gradient(135deg,#43e7ff88,transparent 40%,#ff4d3a88);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
 .hero .lab{color:var(--cy);letter-spacing:.04em}

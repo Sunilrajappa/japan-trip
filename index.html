@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Japan trip companion</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#d9381e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121417);--ink:light-dark(#16202a,#eef0f2);--mute:light-dark(#5d6873,#9aa5af);--line:light-dark(#e4e6e9,#2a2f35);--card:light-dark(#f5f6f7,#1b1f24);--red:#d9381e;--redk:light-dark(#b52c14,#ff7a5c);--ind:light-dark(#283a6b,#9fb3ec);--ok:light-dark(#1e7a4c,#6fd3a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--red);color:#fff}
+header .wrap{padding-top:18px;padding-bottom:0}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+header h1{font-size:clamp(28px,6vw,44px);font-weight:900}
+.clocks{display:flex;gap:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.clocks small{display:block;font-weight:500;opacity:.85;font-size:13px}
+nav{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
+nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px 10px 0 0;font-weight:700;white-space:nowrap;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+</style>
+<header><div class="wrap">
+<div class="top"><div><h1>Japan trip</h1><div id="sub">25 Dec – 11 Jan · Tokyo, Fuji, Osaka, Kyoto, Nara, Okinawa</div></div>
+<div class="clocks"><div><small>Japan</small><span id="cj">--:--</span></div><div><small>India</small><span id="ci">--:--</span></div></div></div>
+<nav id="nav"><a href="#now">Now</a><a href="#days">Days</a><a href="#bookings">Bookings</a><a href="#prep">Prep</a></nav>
+</div></header>
+
+<style>
+main{padding:20px 0 60px}
+section[data-v]{display:none}section[data-v].on{display:block}
+.hero{border-radius:18px;padding:22px;background:var(--ind);color:#fff}
+:root:not([data-theme=light]) .hero{background:light-dark(#283a6b,#1d2a4f)}
+.hero .lab{font-weight:700;opacity:.85;font-size:14px}
+.hero h2{font-size:clamp(28px,6vw,42px);font-weight:900;margin:6px 0 8px}
+.hero .pl{font-size:18px;font-weight:500}
+.hero .meta{margin-top:10px;opacity:.92}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.go{background:#fff;color:#16202a;border:0;font-weight:700;display:inline-flex;align-items:center;text-decoration:none;padding:0 18px;border-radius:10px;min-height:44px}
+.ghost{background:transparent;color:inherit;border:1px solid currentColor}
+.next{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.next h3{font-size:20px;margin:4px 0}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.pill.r{background:var(--red);color:#fff;border-color:var(--red)}
+.bar{height:10px;background:var(--card);border-radius:99px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--red)}
+.note{margin-top:14px;padding:12px 14px;background:var(--card);border-radius:12px}
+</style>
+<main class="wrap">
+<p id="load" class="mute small">Loading your trip…</p>
+
+<section data-v="now">
+<div class="hero" id="hero"></div>
+<div id="nexts"></div>
+<div id="todayBk"></div>
+</section>
+
+<style>
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.days button{flex:none;scroll-snap-align:start;text-align:left;padding:8px 12px;min-width:92px;line-height:1.25}
+.days button b{display:block;font-size:15px}
+.days button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+.dh{margin:18px 0 6px}.dh h2{font-size:clamp(24px,5vw,32px);font-weight:900}
+.st{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.st .t{font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+.st .t small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.st h3{font-size:18px;font-weight:700}
+.st.now{background:light-dark(#fff1ee,#2a1a16);margin:0 -10px;padding:14px 10px;border-radius:12px;border-top-color:transparent}
+.st.done h3{text-decoration:line-through;color:var(--mute)}
+.st .k{font-size:13px;font-weight:700;color:var(--redk)}
+.st .k.work{color:var(--ind)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.acts a,.acts button{min-height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:10px;font-weight:700;text-decoration:none;font-size:14px}
+.acts a{background:var(--red);color:#fff}
+</style>
+<section data-v="days">
+<div class="days" id="dayBar" role="group" aria-label="Choose a day"></div>
+<div id="dayBody"></div>
+</section>
+
+<style>
+.bk{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:12px}
+.bk h3{font-size:18px;margin:4px 0}
+.form{border:2px dashed var(--line);border-radius:16px;padding:16px;margin-top:8px}
+.form textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:12px}
+.grid label{display:flex;flex-direction:column;font-size:13px;font-weight:700;gap:4px}
+.grid input,.grid select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);font-weight:400}
+.pri{background:var(--red);color:#fff;border-color:var(--red);font-weight:700}
+#bkMsg{margin-top:10px}
+</style>
+<section data-v="bookings">
+<h2 style="font-size:28px;font-weight:900">Bookings</h2>
+<div class="form">
+<h3 style="font-size:18px">Add a booking</h3>
+<p class="mute small" style="margin:6px 0 10px">Paste a confirmation email or text, or choose screenshots or photos of a receipt. Offline version: enter the details below, or send the booking to Claude to add it to data.json.</p>
+<textarea id="bkText" hidden></textarea><input id="bkFiles" type="file" hidden><span id="bkFn" hidden></span>
+<div class="row"><button id="bkRead" class="pri" hidden>Read booking</button><button id="bkManual">Enter manually</button></div>
+<div id="bkMsg" class="small"></div>
+<form id="bkForm" hidden>
+<div class="grid">
+<label>Type<select id="f_type"><option>hotel</option><option>train</option><option>bus</option><option>flight</option><option>ticket</option><option>tour</option><option>other</option></select></label>
+<label style="grid-column:1/-1">Title<input id="f_title"></label>
+<label>Date (check-in / departure)<input id="f_date" type="date"></label>
+<label>Time<input id="f_time" type="time"></label>
+<label>End date (check-out / arrival)<input id="f_endDate" type="date"></label>
+<label>End time<input id="f_endTime" type="time"></label>
+<label>Booking ref<input id="f_ref"></label>
+<label style="grid-column:1/-1">Place / address<input id="f_place"></label>
+<label style="grid-column:1/-1">Notes<input id="f_notes"></label>
+</div>
+<div class="row"><button class="pri" type="submit">Save booking</button><button type="button" id="bkCancel">Cancel</button></div>
+</form>
+</div>
+<div id="bkList"></div>
+</section>
+
+<style>
+.pg h3{font-size:16px;margin:22px 0 6px;color:var(--redk)}
+.ck{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);min-height:48px;cursor:pointer}
+.ck input{width:22px;height:22px;accent-color:var(--red);flex:none}
+.ck.d span{text-decoration:line-through;color:var(--mute)}
+</style>
+<section data-v="prep" class="pg">
+<h2 style="font-size:28px;font-weight:900">Before the trip</h2>
+<div id="prepTop"></div>
+<div id="prepList"></div>
+</section>
+</main>
+
+<script>
+{
+const OFF={IST:330,SGT:480,JST:540};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let DAYS=[],BK=[],PREP=[],DONE={},db=null,sel=null,stops=[];
+const abs=(date,hm,tz)=>{const[y,m,d]=date.split('-').map(Number),[h,mi]=hm.split(':').map(Number);return Date.UTC(y,m-1,d,h,mi)-OFF[tz]*6e4};
+const fmt=(ms,tz)=>{const d=new Date(ms+OFF[tz]*6e4);return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')};
+const dateIn=(ms,tz)=>{const d=new Date(ms+OFF[tz]*6e4);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')};
+const dlabel=s=>{const[y,m,d]=s.split('-').map(Number);const dt=new Date(Date.UTC(y,m-1,d));return dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})};
+const dur=ms=>{const m=Math.round(ms/6e4);if(m<60)return m+' min';const h=Math.floor(m/60);if(h<48)return h+' h '+(m%60?m%60+' min':'');return Math.floor(h/24)+' days'};
+const maps=s=>s.lat?`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}&travelmode=transit`:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.place||s.title);
+
+function build(){
+  stops=[];
+  DAYS.forEach(d=>d.stops.forEach(s=>{const a=abs(d.date,s.start,s.tz);let b=abs(d.date,s.end,s.endTz||s.tz);while(b<=a)b+=864e5;stops.push({...s,date:d.date,a,b})}));
+  stops.sort((x,y)=>x.a-y.a);
+}
+function tick(){
+  const n=Date.now();$('cj').textContent=fmt(n,'JST');$('ci').textContent=fmt(n,'IST');
+}
+function bkFor(date){return BK.filter(b=>b.date===date||(b.type==='hotel'&&b.endDate&&b.date<date&&date<b.endDate)||(b.endDate===date&&b.type==='hotel'))}
+function bkHtml(b,del){
+  return `<div class="bk"><span class="pill${b.status==='confirmed'?'':' r'}">${esc(b.type)}${b.status&&b.status!=='confirmed'?' · '+esc(b.status):''}</span>
+  <h3>${esc(b.title)}</h3>
+  <div class="small">${esc(dlabel(b.date))}${b.time?' '+esc(b.time):''}${b.endDate?' → '+esc(dlabel(b.endDate))+(b.endTime?' '+esc(b.endTime):''):''}</div>
+  ${b.ref?`<div class="small">Ref <b>${esc(b.ref)}</b></div>`:''}${b.place?`<div class="small mute">${esc(b.place)}</div>`:''}${b.notes?`<div class="small mute">${esc(b.notes)}</div>`:''}
+  <div class="acts">${b.place?`<a href="${esc(maps({place:b.place}))}" target="_blank" rel="noopener">Directions</a>`:''}${b.ref?`<button data-copy="${esc(b.ref)}">Copy ref</button>`:''}${del&&db?`<button data-del="${esc(b.id)}">Delete</button>`:''}</div></div>`;
+}
+function renderNow(){
+  const n=Date.now();
+  if(!stops.length){$('hero').innerHTML='<h2>No plan yet</h2>';return}
+  const cur=stops.find(s=>s.a<=n&&n<s.b), nx=stops.filter(s=>s.a>n&&!DONE[s.id]).slice(0,3);
+  let h;
+  if(n<stops[0].a){
+    const pd=PREP.filter(p=>p.done).length;
+    h=`<div class="lab">Trip starts in</div><h2>${esc(dur(stops[0].a-n))}</h2><div class="pl">${esc(stops[0].title)} · ${esc(dlabel(stops[0].date))} ${esc(stops[0].start)} IST</div>
+    <div class="meta">Prep done: ${pd} of ${PREP.length}</div><div class="row"><a class="go" href="#prep">Open checklist</a></div>`;
+  }else if(cur){
+    h=`<div class="lab">Now · until ${esc(fmt(cur.b,cur.endTz||cur.tz))} ${esc(cur.endTz||cur.tz)}</div><h2>${esc(cur.title)}</h2><div class="pl">${esc(cur.place)}</div>
+    ${cur.how?`<div class="meta">${esc(cur.how)}${cur.cost?' · '+esc(cur.cost):''}</div>`:''}${cur.food?`<div class="meta">Food: ${esc(cur.food)}</div>`:''}
+    <div class="row"><a class="go" href="${esc(maps(cur))}" target="_blank" rel="noopener">Go: directions</a>${db?`<button class="go ghost" data-done="${esc(cur.id)}">${DONE[cur.id]?'Undo done':'Mark done'}</button>`:''}</div>`;
+  }else if(n>stops[stops.length-1].b){
+    h=`<div class="lab">Trip complete</div><h2>Welcome home</h2>`;
+  }else{
+    const f=nx[0];
+    h=`<div class="lab">Free time · next in ${esc(dur(f.a-n))}</div><h2>${esc(f.title)}</h2><div class="pl">${esc(f.place)} · ${esc(f.start)} ${esc(f.tz)}</div>
+    ${f.how?`<div class="meta">${esc(f.how)}</div>`:''}<div class="row"><a class="go" href="${esc(maps(f))}" target="_blank" rel="noopener">Go: directions</a></div>`;
+  }
+  $('hero').innerHTML=h;
+  $('nexts').innerHTML=nx.filter(s=>!cur||s.id!==cur.id).map((s,i)=>`<div class="next"><span class="pill">${i?'Later':'Next'} · ${esc(dlabel(s.date))} ${esc(s.start)} ${esc(s.tz)} · in ${esc(dur(s.a-n))}</span><h3>${esc(s.title)}</h3><div class="small mute">${esc(s.place)}</div>${s.how?`<div class="small">${esc(s.how)}${s.cost?' · '+esc(s.cost):''}</div>`:''}<div class="acts"><a href="${esc(maps(s))}" target="_blank" rel="noopener">Directions</a></div></div>`).join('');
+  const td=dateIn(n,'JST'),bks=bkFor(td);
+  $('todayBk').innerHTML=bks.length?`<h3 style="margin:22px 0 0;font-size:18px">Today's bookings</h3>`+bks.map(b=>bkHtml(b)).join(''):'';
+}
+function renderBar(){
+  $('dayBar').innerHTML=DAYS.map(d=>`<button data-day="${esc(d.date)}" aria-pressed="${d.date===sel}"><b>${esc(dlabel(d.date))}</b><span class="small">Day ${esc(d.n)}</span></button>`).join('');
+}
+function renderDay(){
+  const d=DAYS.find(x=>x.date===sel);if(!d){$('dayBody').innerHTML='';return}
+  const n=Date.now(),bks=bkFor(d.date);
+  $('dayBody').innerHTML=`<div class="dh"><h2>${esc(d.title)}</h2><div class="mute">${esc(dlabel(d.date))} · Night: ${esc(d.night)}</div></div>
+  ${bks.map(b=>bkHtml(b)).join('')}
+  ${stops.filter(s=>s.date===d.date).map(s=>{const now=s.a<=n&&n<s.b;const tz=s.tz;const ist=tz==='JST'?`<small>${esc(fmt(s.a,'IST'))} IST</small>`:`<small>${esc(tz)}</small>`;
+   return `<div class="st${now?' now':''}${DONE[s.id]?' done':''}"><div class="t">${esc(s.start)}<small>–${esc(s.end)}</small>${ist}</div><div>
+   <div class="k${s.kind==='work'?' work':''}">${esc({see:'See',food:'Eat',move:'Travel',flight:'Flight',rest:'Rest',work:'Work'}[s.kind]||'')}${now?' · Now':''}</div>
+   <h3>${esc(s.title)}</h3><div class="small mute">${esc(s.place)}</div>
+   ${s.how?`<div class="small">${esc(s.how)}${s.cost?' · '+esc(s.cost):''}</div>`:''}${s.food?`<div class="small">Food: ${esc(s.food)}</div>`:''}
+   <div class="acts">${s.kind!=='work'?`<a href="${esc(maps(s))}" target="_blank" rel="noopener">Directions</a>`:''}${db?`<button data-done="${esc(s.id)}">${DONE[s.id]?'Undo':'Done'}</button>`:''}</div></div></div>`}).join('')}`;
+}
+function renderBk(){
+  const l=[...BK].sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+  $('bkList').innerHTML=l.length?l.map(b=>bkHtml(b,true)).join(''):'<p class="mute">No bookings yet.</p>';
+}
+function renderPrep(){
+  const pd=PREP.filter(p=>p.done).length;
+  $('prepTop').innerHTML=`<div class="small">${pd} of ${PREP.length} done</div><div class="bar"><i style="width:${PREP.length?pd/PREP.length*100:0}%"></i></div>`;
+  const g={};[...PREP].sort((a,b)=>a.order-b.order).forEach(p=>(g[p.group]=g[p.group]||[]).push(p));
+  $('prepList').innerHTML=Object.entries(g).map(([k,v])=>`<h3>${esc(k)}</h3>`+v.map(p=>`<label class="ck${p.done?' d':''}"><input type="checkbox" data-prep="${esc(p.id)}" ${p.done?'checked':''} ${db?'':'disabled'}><span>${esc(p.text)}</span></label>`).join('')).join('');
+}
+function renderAll(){build();renderNow();renderBar();renderDay();renderBk();renderPrep()}
+
+function route(){
+  const v=(location.hash||'#now').slice(1);const ok=['now','days','bookings','prep'].includes(v)?v:'now';
+  document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===ok));
+  document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(ok==='days'){const b=document.querySelector(`[data-day="${sel}"]`);b&&b.scrollIntoView({inline:'center',block:'nearest'})}
+}
+addEventListener('hashchange',route);
+
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.day){sel=t.dataset.day;renderBar();renderDay();return}
+  if(t.dataset.copy){try{await navigator.clipboard.writeText(t.dataset.copy);t.textContent='Copied'}catch(_){t.textContent=t.dataset.copy}return}
+  if(t.dataset.done&&db){const id=t.dataset.done;try{if(DONE[id])await db.doc('done/'+id).delete();else await db.doc('done/'+id).set({done:true,at:Date.now()})}catch(_){}return}
+  if(t.dataset.del&&db){if(t.dataset.sure){try{await db.doc('bookings/'+t.dataset.del).delete()}catch(_){}}else{t.dataset.sure=1;t.textContent='Tap again to delete'}return}
+});
+document.addEventListener('change',async e=>{
+  const c=e.target;if(c.dataset&&c.dataset.prep&&db){try{await db.doc('prep/'+c.dataset.prep).update({done:c.checked})}catch(_){c.checked=!c.checked}}
+});
+
+// bookings form
+const F=['type','title','date','time','endDate','endTime','ref','place','notes'];
+let editId=null;
+function fill(o){F.forEach(k=>{const el=$('f_'+k);el.value=o[k]||(k==='type'?'hotel':'')});$('bkForm').hidden=false}
+$('bkFiles').addEventListener('change',()=>{const n=$('bkFiles').files.length;$('bkFn').textContent=n?n+' photo'+(n>1?'s':'')+' chosen':''});
+$('bkManual').addEventListener('click',()=>{editId=null;fill({});$('bkMsg').textContent=''});
+$('bkCancel').addEventListener('click',()=>{$('bkForm').hidden=true});
+$('bkRead').addEventListener('click',async()=>{
+  const msg=$('bkMsg'),txt=$('bkText').value.trim(),files=[...$('bkFiles').files];
+  if(!txt&&!files.length){msg.textContent='Paste some text or choose a photo first.';return}
+  const sample=await claude.use('sample').catch(()=>null);
+  if(!sample){msg.textContent='Automatic reading is not available here. Use "Enter manually".';return}
+  msg.textContent='Reading booking…';
+  try{
+    const lim=await sample.limits().catch(()=>({}));
+    if(files.length&&!lim.images){msg.textContent='Photo reading is not available here. Paste the text instead, or enter manually.';return}
+    const prompt=`Extract ONE travel booking from the text and/or images for a Japan trip (25 Dec 2026 to 11 Jan 2027). Reply with only a JSON object with keys: type (one of hotel, train, bus, flight, ticket, tour, other), title (short, e.g. hotel name or "Shinkansen Mishima → Shin-Osaka"), date (YYYY-MM-DD; check-in or departure), time (HH:MM 24h local, or ""), endDate (YYYY-MM-DD check-out or arrival, or ""), endTime (HH:MM or ""), ref (booking/confirmation number or ""), place (full address or station/airport name), notes (one short line: seats, room, guests, baggage, price). Use "" for anything not stated; never invent.\n\nText:\n${txt||'(none, see images)'}`;
+    const v=await sample.json(prompt,files.length?{images:files}:{});
+    editId=null;fill(v||{});msg.textContent='Check the details, then save.';
+  }catch(err){msg.textContent=err&&err.code==='rate_limited'?'Too many requests, try again in a minute.':err&&err.code==='not_granted'?'Reading was not allowed. Use "Enter manually".':'Could not read it. Try clearer photos, or enter manually.'}
+});
+$('bkForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!db){$('bkMsg').textContent='Saving needs you to be signed in.';return}
+  const o={status:'confirmed',addedAt:Date.now()};F.forEach(k=>o[k]=$('f_'+k).value.trim());
+  if(!o.title||!o.date){$('bkMsg').textContent='Title and date are needed.';return}
+  const id=editId||('b'+Date.now().toString(36));
+  try{await db.doc('bookings/'+id).set(o);$('bkForm').hidden=true;$('bkText').value='';$('bkFiles').value='';$('bkFn').textContent='';$('bkMsg').textContent='Saved. It now shows on '+dlabel(o.date)+'.'}catch(_){$('bkMsg').textContent='Could not save. Try again.'}
+});
+
+// data (offline: data.json + changes saved on this phone)
+const LK='jt-local';let LOCAL={done:{},prep:{},bookings:{},deleted:{}},BASE=null;
+try{LOCAL=Object.assign(LOCAL,JSON.parse(localStorage.getItem(LK)||'{}'))}catch(_){}
+const saveL=()=>{try{localStorage.setItem(LK,JSON.stringify(LOCAL))}catch(_){}};
+function merge(){if(!BASE)return;
+  DAYS=[...BASE.days].sort((a,b)=>a.date.localeCompare(b.date));
+  PREP=BASE.prep.map(p=>({...p,done:p.id in LOCAL.prep?LOCAL.prep[p.id]:p.done}));
+  BK=[...BASE.bookings.filter(b=>!LOCAL.deleted[b.id]&&!LOCAL.bookings[b.id]),...Object.entries(LOCAL.bookings).map(([id,b])=>({...b,id}))];
+  DONE={...LOCAL.done};
+  if(!sel&&DAYS.length){const td=dateIn(Date.now(),'JST');sel=(DAYS.find(d=>d.date===td)||DAYS.find(d=>d.date>td)||DAYS[0]).date}
+  $('load').hidden=true;renderAll();route()}
+db={doc:p=>{const[c,id]=p.split('/');const done=()=>{saveL();merge()};return{
+  set:async o=>{if(c==='done')LOCAL.done[id]=1;if(c==='bookings')LOCAL.bookings[id]=o;done()},
+  update:async o=>{if(c==='prep')LOCAL.prep[id]=o.done;done()},
+  delete:async()=>{if(c==='done')delete LOCAL.done[id];if(c==='bookings'){delete LOCAL.bookings[id];LOCAL.deleted[id]=1}done()}}}};
+try{const c=localStorage.getItem('jt-data');if(c){BASE=JSON.parse(c);merge()}}catch(_){}
+fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{BASE=j;try{localStorage.setItem('jt-data',JSON.stringify(j))}catch(_){}merge()}).catch(()=>{if(!BASE)$('load').textContent='Open once with internet to load the trip.'});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+tick();setInterval(()=>{tick();if(stops.length)renderNow()},30000);route();
+}
+</script>
+</body>
+</html>

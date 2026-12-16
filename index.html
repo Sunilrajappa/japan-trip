@@ -21,7 +21,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>
-main{padding:22px 0 calc(130px + env(safe-area-inset-bottom))!important}
+main{padding-top:22px;padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}
 .hero{background:var(--glass)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 0 0 1px #43e7ff22 inset,0 20px 50px #0008;position:relative;overflow:hidden}
 .hero::before{content:"";position:absolute;inset:-1px;border-radius:18px;padding:1px;background:linear-gradient(135deg,#43e7ff88,transparent 40%,#ff4d3a88);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
 .hero .lab{color:var(--cy);letter-spacing:.04em}
@@ -109,6 +109,7 @@ section[data-v]{display:none}section[data-v].on{display:block}
 
 <section data-v="now">
 <div class="hero" id="hero"></div>
+<div id="brief"></div><div id="tools"></div>
 <div id="nexts"></div>
 <div id="todayBk"></div>
 </section>
@@ -315,7 +316,75 @@ section[data-v]{display:none}section[data-v].on{display:block}
 <div id="idList"></div></div>
 </section>
 
-<div id="show" role="dialog" aria-modal="true"><div class="t" id="showT"></div><div class="s" id="showS"></div><button id="showX">Close</button></div>
+
+<style>
+.qt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.qt a,.qt button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:72px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:12px;font-weight:700;padding:6px;text-align:center}
+.qt svg{width:22px;height:22px;color:var(--cy)}
+.qt .adm svg{color:var(--redk)}
+.say{min-height:40px;min-width:44px;border-radius:12px;padding:0 12px;font-weight:700;color:var(--cy);background:#ffffff0d;border:1px solid var(--line)}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.prow button.pt2{all:unset;cursor:pointer;display:grid;gap:2px}
+.brief li{margin:4px 0}
+.gi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.gi input[type=checkbox]{width:22px;height:22px;accent-color:#ff4d3a}
+.gi.b .t{text-decoration:line-through;color:var(--mute)}
+.help h3{font-size:18px;margin:18px 0 6px;color:var(--cy)}
+.help p,.help li{color:var(--ink);opacity:.92}
+.ans{white-space:pre-wrap;line-height:1.6}
+</style>
+
+<section data-v="snap">
+<h2 class="pt">Snap and ask</h2>
+<p class="mute small">Photograph a menu, sign, ticket machine or label and ask what it means. Needs internet.</p>
+<div class="card">
+<div class="row" style="margin-top:0"><label class="pill" style="min-height:48px;display:inline-flex;align-items:center;padding:0 16px;cursor:pointer">Take or choose photo<input id="snFile" type="file" accept="image/*" capture="environment" hidden></label><span id="snFn" class="small mute" style="align-self:center"></span></div>
+<img id="snPrev" alt="" style="display:none;width:100%;border-radius:14px;margin-top:10px">
+<div class="row" id="snPre"></div>
+<textarea id="snQ" placeholder="Your question (optional)" style="margin-top:10px"></textarea>
+<div class="row"><button class="pri" id="snGo">Ask</button></div><div id="snMsg" class="small"></div>
+</div>
+<div class="card" id="snOut" hidden><h3>Answer</h3><div class="ans" id="snAns"></div></div>
+</section>
+
+<section data-v="gifts">
+<h2 class="pt">Gifts &amp; shopping</h2>
+<div class="card" id="gSum"></div>
+<div class="card"><h3>Add item</h3>
+<form id="gForm"><div class="fgrid">
+<label>For<input id="g_for" placeholder="Wife, daughter, team…"></label>
+<label style="grid-column:1/-1">Item<input id="g_item" placeholder="Pokémon plush, matcha KitKat…" required></label>
+<label>Budget ₹<input id="g_bud" inputmode="decimal"></label>
+</div><div class="row"><button class="pri" type="submit">Add</button></div><div id="gMsg" class="small"></div></form></div>
+<div class="card"><h3>List</h3><p class="mute small">Tick when bought and enter what you paid in yen.</p><div id="gList"></div></div>
+</section>
+
+<section data-v="apps">
+<h2 class="pt">Useful Japan apps</h2>
+<p class="mute small">Install these before the trip (also on your Prep checklist).</p>
+<div id="appsList"></div>
+</section>
+
+<section data-v="help" class="help">
+<h2 class="pt">How to use this app</h2>
+<div class="card"><h3>Now</h3><p>Shows what you should be doing right now, a progress bar, and the next stops. Before the trip it counts down to departure. "Go: directions" opens Google Maps from where you are. "Today at a glance" sums up the day: first stop, weather, bookings and a late-night reminder. The quick tools open Google Translate, Google Lens and "near me" searches (toilet, ATM, pharmacy, convenience store).</p></div>
+<div class="card"><h3>Days</h3><p>Every day of the trip with times in Japan time (and India time on Japan days), how to get there, cost and food ideas. Tap Done to tick a stop; both phones see the tick. The day's journal entries appear at the bottom.</p></div>
+<div class="card"><h3>Bookings</h3><p>Flights, hotels, trains and tickets. Anyone can add a booking by hand. Sunil can paste a confirmation or add photos and let AI fill in the details. Hotels also appear as "show the driver" cards.</p></div>
+<div class="card"><h3>Money</h3><p>Yen to rupee converter (works offline with the last rate, or set the rate your exchange gave you). Add each expense with who paid and who it was for; the app keeps a running "who owes whom". Settle up at the end of the trip.</p></div>
+<div class="card"><h3>More</h3><ul>
+<li><b>Prep checklist</b>: everything to do before leaving.</li>
+<li><b>Cards &amp; phrases</b>: address cards in Japanese to show taxi drivers, emergency numbers, and phrases. Tap ▶ to hear the phrase spoken in Japanese; tap the phrase to show it full screen.</li>
+<li><b>Trip journal</b>: add a few lines and a photo each day.</li>
+<li><b>Gifts &amp; shopping</b>: who to buy for, budget, bought or not. Keep the 7 kg cabin limit in mind.</li>
+<li><b>Japan apps</b>: what to install and why.</li>
+<li><b>Sunil only</b>: Snap and ask, Change plan (AI), Improve app (AI upgrades and ideas), Header photos.</li>
+</ul></div>
+<div class="card"><h3>Offline</h3><p>After signing in once with internet, the app opens without internet and shows the last synced plan. Ticks, expenses, journal text and bookings made offline are saved and sync automatically when you are back online (the status line on Now shows "changes waiting"). AI features, weather, the rate update and photo uploads need internet.</p></div>
+<div class="card"><h3>Who can do what</h3><p>Sunil is the admin. Umashankar can view everything, tick stops and checklist items, add bookings, expenses, journal entries and gifts, and delete only what he added. Roles are set in Supabase, not in the app.</p></div>
+<div class="card"><h3>If something looks wrong</h3><ul><li>Pull down or close and reopen the app while online to refresh.</li><li>Forgot password: Sunil resets it in Supabase (SQL editor).</li><li>An AI upgrade broke something: More → Improve app → Show backups → Restore.</li><li>Speech uses the iPhone's Japanese voice; if silent, check the ring/silent switch and volume.</li></ul></div>
+</section>
+
+<div id="show" role="dialog" aria-modal="true"><div class="t" id="showT"></div><div class="s" id="showS"></div><div class="row" style="justify-content:center"><button class="say" id="showSay" style="background:#000;color:#fff">▶ Speak</button><button id="showX" style="margin:0;background:#000;color:#fff">Close</button></div></div>
 </main>
 
 <script src="supabase.js"></script>
@@ -324,7 +393,7 @@ section[data-v]{display:none}section[data-v].on{display:block}
 const OFF={IST:330,SGT:480,JST:540};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let EXP=[],JR=[],PHOTOS=[],INFO={},PEOPLE=[];
+let GF=[],EXP=[],JR=[],PHOTOS=[],INFO={},PEOPLE=[];
 let DAYS=[],BK=[],PREP=[],DONE={},ME=null,sel=null,stops=[],sb=null,PROPOSAL=null;
 const abs=(date,hm,tz)=>{const[y,m,d]=date.split('-').map(Number),[h,mi]=hm.split(':').map(Number);return Date.UTC(y,m-1,d,h,mi)-OFF[tz||'JST']*6e4};
 const fmt=(ms,tz)=>{const d=new Date(ms+OFF[tz]*6e4);return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')};
@@ -337,8 +406,8 @@ const isAdmin=()=>ME&&ME.role==='admin';
 // ---------- local cache + outbox (offline) ----------
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(_){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
 let OUT=LS.get('jt-out',[]);
-function useData(c){if(!c)return;DAYS=(c.days||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));BK=c.bookings||[];PREP=c.prep||[];DONE={};(c.done||[]).forEach(x=>DONE[x.stop_id]=1);ME=c.me||ME;EXP=(c.expenses||[]).slice();JR=(c.journal||[]).slice();PHOTOS=c.photos||[];INFO=c.info||{};PEOPLE=c.people||[];
-  OUT.forEach(o=>{if(o.t==='done'){if(o.op==='del')delete DONE[o.key];else DONE[o.row.stop_id]=1}if(o.t==='prep'){const p=PREP.find(x=>x.id===o.key);if(p)p.done=o.row.done}if(o.t==='bookings'){if(o.op==='del')BK=BK.filter(b=>b.id!==o.key);else{BK=BK.filter(b=>b.id!==o.row.id);BK.push(o.row)}}if(o.t==='expenses'){EXP=EXP.filter(x=>x.id!==o.key);if(o.op!=='del')EXP.push(o.row)}if(o.t==='journal'){JR=JR.filter(x=>x.id!==o.key);if(o.op!=='del')JR.push(o.row)}});
+function useData(c){if(!c)return;DAYS=(c.days||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));BK=c.bookings||[];PREP=c.prep||[];DONE={};(c.done||[]).forEach(x=>DONE[x.stop_id]=1);ME=c.me||ME;EXP=(c.expenses||[]).slice();GF=(c.gifts||[]).slice();JR=(c.journal||[]).slice();PHOTOS=c.photos||[];INFO=c.info||{};PEOPLE=c.people||[];
+  OUT.forEach(o=>{if(o.t==='done'){if(o.op==='del')delete DONE[o.key];else DONE[o.row.stop_id]=1}if(o.t==='prep'){const p=PREP.find(x=>x.id===o.key);if(p)p.done=o.row.done}if(o.t==='bookings'){if(o.op==='del')BK=BK.filter(b=>b.id!==o.key);else{BK=BK.filter(b=>b.id!==o.row.id);BK.push(o.row)}}if(o.t==='expenses'){EXP=EXP.filter(x=>x.id!==o.key);if(o.op!=='del')EXP.push(o.row)}if(o.t==='journal'){JR=JR.filter(x=>x.id!==o.key);if(o.op!=='del')JR.push(o.row)}if(o.t==='gifts'){GF=GF.filter(x=>x.id!==o.key);if(o.op!=='del')GF.push(o.row)}});
   if(!sel&&DAYS.length){const td=dateIn(Date.now(),'JST');sel=(DAYS.find(d=>d.date===td)||DAYS.find(d=>d.date>td)||DAYS[0]).date}}
 function queue(o){OUT=OUT.filter(x=>!(x.t===o.t&&x.key===o.key));OUT.push(o);LS.set('jt-out',OUT);useData(LS.get('jt-cache',null));renderAll();flush()}
 async function flush(){
@@ -348,7 +417,7 @@ async function flush(){
       if(o.t==='done')r=o.op==='del'?await sb.from('done').delete().eq('stop_id',o.key):await sb.from('done').upsert(o.row);
       else if(o.t==='prep')r=await sb.from('prep').update({done:o.row.done,updated_at:new Date().toISOString()}).eq('id',o.key);
       else if(o.t==='bookings')r=o.op==='del'?await sb.from('bookings').delete().eq('id',o.key):await sb.from('bookings').upsert(o.row);
-      else if(o.t==='expenses'||o.t==='journal')r=o.op==='del'?await sb.from(o.t).delete().eq('id',o.key):await sb.from(o.t).upsert(o.row);
+      else if(o.t==='expenses'||o.t==='journal'||o.t==='gifts')r=o.op==='del'?await sb.from(o.t).delete().eq('id',o.key):await sb.from(o.t).upsert(o.row);
     }catch(_){return}
     if(r&&r.error&&/fetch|network/i.test(r.error.message||''))return;
     OUT.shift();LS.set('jt-out',OUT);
@@ -360,9 +429,9 @@ async function pull(){
   await flush();
   try{
     const uid=(await sb.auth.getSession()).data.session?.user?.id;if(!uid)return;
-    const [d,b,p,t,me,ex,jr,ph,inf,pp]=await Promise.all([sb.from('days').select('*').order('date'),sb.from('bookings').select('*'),sb.from('prep').select('*'),sb.from('done').select('stop_id'),sb.from('profiles').select('name,role').eq('id',uid).single(),sb.from('expenses').select('*'),sb.from('journal').select('*'),sb.from('photos').select('*'),sb.from('info').select('*'),sb.from('profiles').select('id,name,role')]);
+    const [d,b,p,t,me,ex,jr,ph,inf,pp,gf]=await Promise.all([sb.from('days').select('*').order('date'),sb.from('bookings').select('*'),sb.from('prep').select('*'),sb.from('done').select('stop_id'),sb.from('profiles').select('name,role').eq('id',uid).single(),sb.from('expenses').select('*'),sb.from('journal').select('*'),sb.from('photos').select('*'),sb.from('info').select('*'),sb.from('profiles').select('id,name,role'),sb.from('gifts').select('*')]);
     const e=[d,b,p,t,me].find(x=>x.error);if(e)throw e.error;const opt=x=>x.error?[]:x.data;
-    const c={days:d.data,bookings:b.data.map(x=>({...x,date:x.date,endDate:x.end_date||'',endTime:x.end_time||''})),prep:p.data,done:t.data,me:{...me.data,id:uid},expenses:opt(ex),journal:opt(jr),photos:opt(ph),info:Object.fromEntries(opt(inf).map(x=>[x.key,x.value])),people:opt(pp),at:Date.now()};
+    const c={days:d.data,bookings:b.data.map(x=>({...x,date:x.date,endDate:x.end_date||'',endTime:x.end_time||''})),prep:p.data,done:t.data,me:{...me.data,id:uid},expenses:opt(ex),journal:opt(jr),photos:opt(ph),info:Object.fromEntries(opt(inf).map(x=>[x.key,x.value])),people:opt(pp),gifts:opt(gf),at:Date.now()};
     LS.set('jt-cache',c);useData(c);$('load').hidden=true;renderAll();route();
   }catch(_){}
   setSync();
@@ -442,14 +511,14 @@ function renderPrep(){const pd=PREP.filter(p=>p.done).length;
   $('prepList').innerHTML=Object.entries(g).map(([k,v])=>`<h3>${esc(k)}</h3>`+v.map(p=>`<label class="ck${p.done?' d':''}"><input type="checkbox" data-prep="${esc(p.id)}" ${p.done?'checked':''}><span>${esc(p.text)}</span></label>`).join('')).join('');
   $('who').innerHTML=ME?`Signed in as <b>${esc(ME.name||'')}</b> (${esc(ME.role)}) <button id="logout" style="margin-left:8px">Sign out</button>`:'';
 }
-function renderAll(){lastScene='';renderScene();build();renderNow();renderBar();renderDay();renderBk();renderPrep();renderMoney();renderMore();renderCards();renderJournal();renderPhotosAdmin();$('aiBk').hidden=!isAdmin();$('bkRead').hidden=!isAdmin()}
+function renderAll(){lastScene='';renderScene();build();renderNow();renderBar();renderDay();renderBk();renderPrep();renderMoney();renderMore();renderCards();renderJournal();renderPhotosAdmin();renderBrief();renderTools();renderGifts();renderApps();$('aiBk').hidden=!isAdmin();$('bkRead').hidden=!isAdmin()}
 
 function route(){
   const signed=!!LS.get('jt-cache',null)&&!!ME;
   let v=(location.hash||'#now').slice(1);
-  if(!signed)v='login';else if(!['now','days','bookings','prep','plan','money','more','cards','journal','photos','improve'].includes(v)||(['plan','photos','improve'].includes(v)&&!isAdmin()))v='now';
+  if(!signed)v='login';else if(!['now','days','bookings','prep','plan','money','more','cards','journal','photos','improve','snap','gifts','apps','help'].includes(v)||(['plan','photos','improve','snap'].includes(v)&&!isAdmin()))v='now';
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
-  const tab=['prep','cards','journal','photos','improve','plan'].includes(v)?'more':v;document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  const tab=['prep','cards','journal','photos','improve','plan','snap','gifts','apps','help'].includes(v)?'more':v;document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   $('nav').style.visibility=v==='login'?'hidden':'visible';
   if(v==='plan')loadHist();if(v==='improve')loadIdeas();scrollTo(0,0);
 }
@@ -600,9 +669,10 @@ function renderMoney(){const R=rate();
 
 // ---------- more hub ----------
 function renderMore(){const pd=PREP.filter(p=>p.done).length;
-  const TI={"prep": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>`, "cards": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`, "journal": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>`, "plan": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>`, "improve": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>`, "photos": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>`};
+  const TI={"prep": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>`, "cards": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`, "journal": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>`, "plan": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>`, "improve": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>`, "photos": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>`,"gifts": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/></svg>`,"apps": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>`,"help": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 1-1 1.7M12 17h0"/></svg>`,"snap": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>`};
   const T=[['#prep','prep','Prep checklist',pd+' of '+PREP.length+' done'],['#cards','cards','Cards & phrases','Taxi, emergency, Japanese'],['#journal','journal','Trip journal',JR.length+(JR.length===1?' entry':' entries')]];
-  if(isAdmin())T.push(['#plan','plan','Change plan','AI plan changes','adm'],['#improve','improve','Improve app','AI upgrades, ideas','adm'],['#photos','photos','Header photos',PHOTOS.length+' photos','adm']);
+  T.push(['#gifts','gifts','Gifts & shopping',GF.filter(g=>g.bought).length+' of '+GF.length+' bought'],['#apps','apps','Japan apps','What to install'],['#help','help','How to use','Guide to this app']);
+  if(isAdmin())T.push(['#snap','snap','Snap and ask','Camera + AI help','adm'],['#plan','plan','Change plan','AI plan changes','adm'],['#improve','improve','Improve app','AI upgrades, ideas','adm'],['#photos','photos','Header photos',PHOTOS.length+' photos','adm']);
   $('tiles').innerHTML=T.map(t=>`<a href="${t[0]}" class="${t[4]||''}"><b>${TI[t[1]]}</b><span>${esc(t[2])}</span><small>${esc(t[3])}</small></a>`).join('');
   $('who').innerHTML=ME?`Signed in as <b>${esc(ME.name||'')}</b> (${esc(ME.role)}) <button id="logout" style="margin-left:8px">Sign out</button>`:''}
 
@@ -612,9 +682,9 @@ const PHR=[['すみません','Sumimasen','Excuse me / Sorry'],['ありがとう
 let SHOWS=[];
 function renderCards(){SHOWS=[];const add=(t,s)=>{SHOWS.push([t,s]);return SHOWS.length-1};
   const drv=[...(INFO.driver||[]).map(d=>({title:d.title,ja:d.ja,en:d.en,note:d.note})),...BK.filter(b=>b.type==='hotel'&&b.place).map(b=>({title:b.title,ja:b.place,en:'',note:'この住所までお願いします。Please take me to this address.'}))];
-  $('driverCards').innerHTML=drv.length?drv.map(d=>{const i=add(d.ja,(d.note||'')+(d.en?' · '+d.en:''));return `<button class="card" data-show="${i}" style="display:block;width:100%;text-align:left"><span class="pill">Show the driver</span><h3 style="margin-top:6px">${esc(d.title)}</h3><div class="ja">${esc(d.ja)}</div><div class="small mute">${esc(d.en||'')}</div></button>`}).join(''):'<p class="mute small">Address cards load after you sign in once online.</p>';
+  $('driverCards').innerHTML=drv.length?drv.map(d=>{const i=add(d.ja,(d.note||'')+(d.en?' · '+d.en:''));return `<button class="card" data-show="${i}" style="display:block;width:100%;text-align:left"><span class="pill">Show the driver</span><h3 style="margin-top:6px">${esc(d.title)}</h3><div class="ja">${esc(d.ja)}</div><div class="small mute">${esc(d.en||'')}</div></button><div class="row" style="margin:-4px 0 6px"><button class="say" data-say="${esc(d.ja)}">▶ Speak address</button></div>`}).join(''):'<p class="mute small">Address cards load after you sign in once online.</p>';
   $('emerg').innerHTML=[...EMERG.map(e=>({n:e[0],j:e[1],p:e[2]})),...(INFO.contacts||[]).map(c=>({n:c.name,j:'',p:c.phone}))].map(e=>`<div class="card"><h3>${esc(e.n)}</h3>${e.j?`<div class="small mute">${esc(e.j)}</div>`:''}<div class="big"><a href="tel:${esc(e.p.replace(/[^+\d]/g,''))}" style="color:#fff;text-decoration:none">${esc(e.p)}</a></div></div>`).join('');
-  $('phrases').innerHTML=PHR.map(p=>{const i=add(p[0],p[1]+' · '+p[2]);return `<button class="ph" data-show="${i}" style="all:unset;display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;width:100%"><span class="j">${esc(p[0])}</span><span class="r">${esc(p[1])}</span><span class="e">${esc(p[2])}</span></button>`}).join('')}
+  $('phrases').innerHTML=PHR.map(p=>{const i=add(p[0],p[1]+' · '+p[2]);return `<div class="prow ph"><button class="pt2" data-show="${i}"><span class="j">${esc(p[0])}</span><span class="r">${esc(p[1])}</span><span class="e">${esc(p[2])}</span></button><button class="say" data-say="${esc(p[0])}" aria-label="Speak">▶</button></div>`}).join('')}
 
 // ---------- admin: header photos ----------
 function renderPhotosAdmin(){if(!isAdmin())return;const cur=$('pKey').value;
@@ -663,6 +733,66 @@ $('upGo').addEventListener('click',async()=>{const m=$('upMsg'),r=$('upReq').val
   try{const d=await upCall({action:'propose',request:r});const url=new URL('preview/',location.href.split('#')[0]).href;m.textContent='';
     $('upOut').innerHTML=`<div class="chg"><b>Preview ready</b><p>${esc(d.summary)}</p><p class="small mute">GitHub needs about 1 minute before the preview opens. Test it, then come back here.</p><div class="acts"><a href="${esc(url)}" target="_blank" rel="noopener">Open preview</a></div><div class="row"><button class="pri" data-up="publish">Publish</button><button data-up="discard">Discard</button></div></div>`}catch(err){m.textContent='Failed: '+err.message}});
 $('bkLoad').addEventListener('click',async()=>{$('bkups').innerHTML='<p class="small">Loading…</p>';try{const d=await upCall({action:'backups'});$('bkups').innerHTML=(d.backups||[]).map(n=>`<div class="ex"><div class="small">${esc(n.replace('index-','').replace('.html','').replace(/T(\d\d)-(\d\d).*/,' $1:$2 UTC'))}</div><button data-rb="${esc(n)}" style="min-height:34px;font-size:13px">Restore</button></div>`).join('')||'<p class="small mute">No backups yet. One is made each time you publish.</p>'}catch(err){$('bkups').innerHTML='<p class="small">Failed: '+esc(err.message)+'</p>'}});
+
+// ---------- speech ----------
+let SAY_NOW='';
+function say(t){try{if(!('speechSynthesis' in window))return;const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';const v=speechSynthesis.getVoices().find(x=>/^ja/i.test(x.lang));if(v)u.voice=v;u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(_){}}
+try{speechSynthesis.getVoices()}catch(_){}
+
+// ---------- today at a glance ----------
+function renderBrief(){const n=Date.now(),td=todayJ(),d=DAYS.find(x=>x.date===td);if(!d){$('brief').innerHTML='';return}
+  const ds=stops.filter(s=>s.date===td),first=ds.find(s=>s.b>n)||ds[0],city=CITY(td),bks=bkFor(td),late=ds.some(s=>{const e=+s.end.slice(0,2);return s.kind!=='work'&&(e>=22||e<4)});
+  $('brief').innerHTML=`<div class="card brief"><h3>Today at a glance · ${esc(d.title)}</h3><ul>
+  ${first?`<li>${first.a>n?'First up':'Now'}: <b>${esc(first.start)}</b> ${esc(first.title)}${first.how?` <span class="mute small">(${esc(first.how)})</span>`:''}</li>`:''}
+  <li>${ds.length} stops planned · night at ${esc(d.night)}</li>
+  ${bks.length?`<li>Bookings today: ${bks.map(b=>esc(b.title)).join('; ')}</li>`:''}
+  ${late?'<li>Late evening plan: last trains leave around 00:00–00:30, check before going out.</li>':''}
+  </ul>${wxChip(city,td,true)}</div>`}
+
+// ---------- quick tools ----------
+const QI={tr:'<path d="M4 5h8M8 3v2M10 5c0 4-3 7-6 8M6 9c1 2 3 3 5 4"/><path d="M13 21l4-10 4 10M14.5 17h5"/>',lens:'<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/>',pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'};
+const qi=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${QI[k]}</svg>`;
+const near=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+function renderTools(){$('tools').innerHTML=`<div class="qt">
+  <a href="https://translate.google.com/?sl=ja&tl=en&op=translate" target="_blank" rel="noopener">${qi('tr')}Translate</a>
+  <a href="https://lens.google.com/" target="_blank" rel="noopener">${qi('lens')}Google Lens</a>
+  <a href="${near('public toilet')}" target="_blank" rel="noopener">${qi('pin')}Toilet</a>
+  <a href="${near('7-Eleven ATM')}" target="_blank" rel="noopener">${qi('pin')}7-Eleven ATM</a>
+  <a href="${near('drugstore pharmacy')}" target="_blank" rel="noopener">${qi('pin')}Pharmacy</a>
+  <a href="${near('convenience store')}" target="_blank" rel="noopener">${qi('pin')}Konbini</a>
+  <a href="${near('coin locker')}" target="_blank" rel="noopener">${qi('pin')}Coin locker</a>
+  ${isAdmin()?`<a href="#snap" class="adm">${qi('cam')}Snap &amp; ask</a>`:`<a href="#cards">${qi('tr')}Phrases</a>`}</div>`}
+
+// ---------- gifts ----------
+function renderGifts(){const R=rate(),bud=GF.reduce((a,g)=>a+(+g.budget_inr||0),0),paid=GF.reduce((a,g)=>a+(+g.paid_jpy||0),0);
+  $('gSum').innerHTML=`<h3>Summary</h3><div class="who2"><div><span class="small mute">Budget</span><b>${inr(bud)}</b></div><div><span class="small mute">Spent</span><b>${yen(paid)}</b><span class="small mute">${inr(paid*R.r)}</span></div></div><div class="small mute" style="margin-top:8px">${GF.filter(g=>g.bought).length} of ${GF.length} bought</div>`;
+  const by={};[...GF].sort((a,b)=>String(a.created_at||a.id).localeCompare(String(b.created_at||b.id))).forEach(g=>(by[g.for_whom||'Anyone']=by[g.for_whom||'Anyone']||[]).push(g));
+  $('gList').innerHTML=Object.keys(by).length?Object.entries(by).map(([k,l])=>`<h3 style="margin-top:14px;font-size:16px;color:var(--cy)">${esc(k)}</h3>`+l.map(g=>`<div class="gi${g.bought?' b':''}"><input type="checkbox" data-gb="${esc(g.id)}" ${g.bought?'checked':''} aria-label="Bought"><div><div class="t">${esc(g.item)}</div><div class="small mute">${g.budget_inr?'Budget '+inr(g.budget_inr):''}${g.paid_jpy?' · paid '+yen(g.paid_jpy):''}</div></div><div>${g.bought?`<button data-gp="${esc(g.id)}" style="min-height:34px;font-size:13px">¥ paid</button>`:''}${canDel(g)?` <button data-gdel="${esc(g.id)}" style="min-height:34px;font-size:13px">✕</button>`:''}</div></div>`).join('')).join(''):'<p class="mute small">Nothing on the list yet.</p>'}
+
+// ---------- apps ----------
+const APPS=[['Google Translate','Camera, conversation and typing translation. Download the Japanese offline pack.'],['Google Maps','Train routes, last trains, walking. Download offline maps for each area.'],['Apple Wallet (Suica)','Add a Suica card to tap through gates and pay at konbini.'],['GO','Book and pay for taxis in English.'],['Japan Transit Planner (Jorudan) or NAVITIME','Exact train times and platforms, including last trains.'],['smartEX','Book Shinkansen seats (Tokyo–Osaka line) on your phone.'],['Safety tips','Official earthquake, tsunami and weather alerts in English.'],['Tabelog','Restaurant ratings and opening hours.'],['WhatsApp','Stay in touch with Karthik and family.']];
+function renderApps(){$('appsList').innerHTML=APPS.map(a=>`<div class="card"><h3>${esc(a[0])}</h3><div class="small">${esc(a[1])}</div></div>`).join('')}
+
+// ---------- actions ----------
+$('showSay').addEventListener('click',()=>say(SAY_NOW));
+document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.say!==undefined){say(t.dataset.say);return}
+  if(t.dataset.show!==undefined){const s=SHOWS[+t.dataset.show];if(s)SAY_NOW=s[0]}
+  if(t.dataset.gdel){if(t.dataset.sure)queue({t:'gifts',op:'del',key:t.dataset.gdel});else{t.dataset.sure=1;t.textContent='Tap again'}return}
+  if(t.dataset.gp){const g=GF.find(x=>x.id===t.dataset.gp);const box=document.createElement('input');box.inputMode='decimal';box.placeholder='¥ paid';box.style.cssText='width:90px;min-height:34px;border-radius:10px;border:1px solid var(--line);background:#0006;color:inherit;padding:0 8px';t.replaceWith(box);box.focus();box.addEventListener('change',()=>{const v=parseFloat(box.value);if(g&&v>0)queue({t:'gifts',op:'up',key:g.id,row:{...g,paid_jpy:v}})});return}
+});
+document.addEventListener('change',e=>{const c=e.target;if(c.dataset&&c.dataset.gb){const g=GF.find(x=>x.id===c.dataset.gb);if(g)queue({t:'gifts',op:'up',key:g.id,row:{...g,bought:c.checked}})}});
+$('gForm').addEventListener('submit',e=>{e.preventDefault();const it=$('g_item').value.trim();if(!it)return;const id='g'+Date.now().toString(36);
+  queue({t:'gifts',op:'up',key:id,row:{id,for_whom:$('g_for').value.trim()||null,item:it,budget_inr:parseFloat($('g_bud').value)||null,paid_jpy:null,bought:false,created_by:ME.id}});$('g_item').value='';$('g_bud').value='';$('gMsg').textContent='Added.'});
+// snap and ask (admin)
+const PRESETS=['Menu: what is this, is it vegetarian?','Sign: what does it say?','Ticket machine: which button?','Label: what is this product?'];
+$('snPre').innerHTML=PRESETS.map(p=>`<button data-pre="${esc(p)}" style="min-height:40px;font-size:13px">${esc(p.split(':')[0])}</button>`).join('');
+$('snPre').addEventListener('click',e=>{const b=e.target.closest('button');if(b)$('snQ').value=b.dataset.pre});
+$('snFile').addEventListener('change',()=>{const f=$('snFile').files[0];$('snFn').textContent=f?'Photo ready':'';if(f){const im=$('snPrev');im.src=URL.createObjectURL(f);im.style.display='block'}});
+$('snGo').addEventListener('click',async()=>{const m=$('snMsg'),f=$('snFile').files[0];if(!f){m.textContent='Take or choose a photo first.';return}if(!navigator.onLine){m.textContent='Needs internet.';return}
+  m.textContent='Looking at the photo…';$('snOut').hidden=true;
+  try{const b=await shrink(f);const {data,error}=await sb.functions.invoke('ai',{body:{kind:'snap',question:$('snQ').value.trim(),images:[b]}});if(error||data.error)throw new Error((data&&data.error)||error.message);
+    $('snAns').textContent=data.answer||'No answer.';$('snOut').hidden=false;m.textContent=''}catch(err){m.textContent='Failed: '+err.message}});
 
 // ---------- start ----------
 const cache=LS.get('jt-cache',null);if(cache){useData(cache);$('load').hidden=true;renderAll()}

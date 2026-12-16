@@ -109,7 +109,7 @@ section[data-v]{display:none}section[data-v].on{display:block}
 
 <section data-v="now">
 <div class="hero" id="hero"></div>
-<div id="brief"></div><div id="tools"></div>
+<div id="status"></div><div id="reminders"></div><div id="recap"></div><div id="brief"></div><div id="tools"></div>
 <div id="nexts"></div>
 <div id="todayBk"></div>
 </section>
@@ -357,6 +357,7 @@ section[data-v]{display:none}section[data-v].on{display:block}
 <label>Budget ₹<input id="g_bud" inputmode="decimal"></label>
 </div><div class="row"><button class="pri" type="submit">Add</button></div><div id="gMsg" class="small"></div></form></div>
 <div class="card"><h3>List</h3><p class="mute small">Tick when bought and enter what you paid in yen.</p><div id="gList"></div></div>
+<div id="shopGuide"></div>
 </section>
 
 <section data-v="apps">
@@ -367,7 +368,7 @@ section[data-v]{display:none}section[data-v].on{display:block}
 
 <section data-v="help" class="help">
 <h2 class="pt">How to use this app</h2>
-<div class="card"><h3>Now</h3><p>Shows what you should be doing right now, a progress bar, and the next stops. Before the trip it counts down to departure. "Go: directions" opens Google Maps from where you are. "Today at a glance" sums up the day: first stop, weather, bookings and a late-night reminder. The quick tools open Google Translate, Google Lens and "near me" searches (toilet, ATM, pharmacy, convenience store).</p></div>
+<div class="card"><h3>Now</h3><p>Shows what you should be doing right now, a progress bar, and the next stops. Before the trip it counts down to departure. "Go: directions" opens Google Maps from where you are. "Today at a glance" sums up the day: first stop, weather, bookings and a late-night reminder. The quick tools open Google Translate (text, or Photo translate: upload a photo of Japanese text), and "near me" searches (toilet, ATM, pharmacy, convenience store).</p></div>
 <div class="card"><h3>Days</h3><p>Every day of the trip with times in Japan time (and India time on Japan days), how to get there, cost and food ideas. Tap Done to tick a stop; both phones see the tick. The day's journal entries appear at the bottom.</p></div>
 <div class="card"><h3>Bookings</h3><p>Flights, hotels, trains and tickets. Anyone can add a booking by hand. Sunil can paste a confirmation or add photos and let AI fill in the details. Hotels also appear as "show the driver" cards.</p></div>
 <div class="card"><h3>Money</h3><p>Yen to rupee converter (works offline with the last rate, or set the rate your exchange gave you). Add each expense with who paid and who it was for; the app keeps a running "who owes whom". Settle up at the end of the trip.</p></div>
@@ -376,13 +377,52 @@ section[data-v]{display:none}section[data-v].on{display:block}
 <li><b>Cards &amp; phrases</b>: address cards in Japanese to show taxi drivers, emergency numbers, and phrases. Tap ▶ to hear the phrase spoken in Japanese; tap the phrase to show it full screen.</li>
 <li><b>Trip journal</b>: add a few lines and a photo each day.</li>
 <li><b>Gifts &amp; shopping</b>: who to buy for, budget, bought or not. Keep the 7 kg cabin limit in mind.</li>
-<li><b>Japan apps</b>: what to install and why.</li>
-<li><b>Sunil only</b>: Snap and ask, Change plan (AI), Improve app (AI upgrades and ideas), Header photos.</li>
+<li><b>Travel documents</b>: photos or PDFs of passports, visas, tickets and insurance, saved on the phone for offline use. Sunil sees both people's documents; Umashankar sees only his own.</li><li><b>Japan apps</b>: what to install and why.</li><li><b>Memory book</b>: journal, photos and trip stats on one page; save it as a PDF after the trip.</li>
+<li><b>Sunil only</b>: edit, add or delete stops and "Shift remaining stops" by ± minutes (works offline) in Days, Snap and ask, Change plan (AI), Improve app (AI upgrades and ideas), Header photos.</li>
 </ul></div>
 <div class="card"><h3>Offline</h3><p>After signing in once with internet, the app opens without internet and shows the last synced plan. Ticks, expenses, journal text and bookings made offline are saved and sync automatically when you are back online (the status line on Now shows "changes waiting"). AI features, weather, the rate update and photo uploads need internet.</p></div>
 <div class="card"><h3>Who can do what</h3><p>Sunil is the admin. Umashankar can view everything, tick stops and checklist items, add bookings, expenses, journal entries and gifts, and delete only what he added. Roles are set in Supabase, not in the app.</p></div>
 <div class="card"><h3>If something looks wrong</h3><ul><li>Pull down or close and reopen the app while online to refresh.</li><li>Forgot password: Sunil resets it in Supabase (SQL editor).</li><li>An AI upgrade broke something: More → Improve app → Show backups → Restore.</li><li>Speech uses the iPhone's Japanese voice; if silent, check the ring/silent switch and volume.</li></ul></div>
 </section>
+
+
+<style>
+.ed{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px;background:#0005;border:1px solid var(--line);border-radius:14px;padding:10px}
+.ed label{display:flex;flex-direction:column;font-size:12px;font-weight:700;color:var(--mute);gap:3px}
+.ed input,.ed select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#0008;color:var(--ink);font:16px "Zen Kaku Gothic New",sans-serif}
+.ed .full{grid-column:1/-1}
+.rem li{margin:6px 0}
+.doc{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.doc .th{width:64px;height:64px;border-radius:10px;background:#0006;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;font-size:12px;font-weight:700;color:var(--cy)}
+.doc .th img{width:100%;height:100%;object-fit:cover}
+#docView{position:fixed;inset:0;z-index:60;background:#000;display:none;flex-direction:column}
+#docView.on{display:flex}#docView img{flex:1;min-height:0;object-fit:contain;width:100%}
+#docView .bar2{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;color:#fff}
+.book .day{page-break-inside:avoid;margin-top:14px}
+.book img{width:100%;border-radius:12px;margin-top:8px}
+@media print{body{background:#fff!important;color:#000}header,#nav,section:not([data-v=book]),.noprint,#load{display:none!important}section[data-v=book]{display:block!important}.card{background:#fff!important;border:1px solid #ccc;color:#000;backdrop-filter:none}.mute{color:#555!important}main{padding:0!important}.stats b,.big{color:#000!important}.stats div{background:#f4f4f4!important}}
+</style>
+
+<section data-v="docs">
+<h2 class="pt">Travel documents</h2>
+<p class="mute small" id="docNote"></p>
+<div class="card"><h3>Add a document</h3>
+<div class="fgrid">
+<label style="grid-column:1/-1">Title<input id="d_title" placeholder="Passport photo page, Visa, Insurance…"></label>
+<label>Type<select id="d_kind"><option>Passport</option><option>Visa</option><option>Ticket</option><option>Hotel</option><option>Insurance</option><option>ID</option><option>Other</option></select></label>
+<label id="d_ownerL">Whose<select id="d_owner"></select></label>
+</div>
+<div class="row"><label class="pill" style="min-height:44px;display:inline-flex;align-items:center;padding:0 14px;cursor:pointer">Choose photo or PDF<input id="d_file" type="file" accept="image/*,application/pdf" hidden></label><span id="d_fn" class="small mute" style="align-self:center"></span></div>
+<div class="row"><button class="pri" id="d_save">Upload</button></div><div id="d_msg" class="small"></div></div>
+<div class="card"><h3>Saved documents</h3><div class="row" style="margin-top:0"><button id="d_sync">Save all for offline</button></div><div id="docList"></div></div>
+</section>
+
+<section data-v="book" class="book">
+<h2 class="pt">Trip memory book</h2>
+<div class="row noprint" style="margin-top:0"><button class="pri" id="bkPrint">Save as PDF / print</button></div>
+<div id="bookBody"></div>
+</section>
+<div id="docView" role="dialog" aria-modal="true"><div class="bar2"><b id="dvT"></b><button id="dvX">Close</button></div><img id="dvImg" alt=""></div>
 
 <div id="show" role="dialog" aria-modal="true"><div class="t" id="showT"></div><div class="s" id="showS"></div><div class="row" style="justify-content:center"><button class="say" id="showSay" style="background:#000;color:#fff">▶ Speak</button><button id="showX" style="margin:0;background:#000;color:#fff">Close</button></div></div>
 </main>
@@ -393,7 +433,7 @@ section[data-v]{display:none}section[data-v].on{display:block}
 const OFF={IST:330,SGT:480,JST:540};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let GF=[],EXP=[],JR=[],PHOTOS=[],INFO={},PEOPLE=[];
+let DOCS=[],GF=[],EXP=[],JR=[],PHOTOS=[],INFO={},PEOPLE=[];
 let DAYS=[],BK=[],PREP=[],DONE={},ME=null,sel=null,stops=[],sb=null,PROPOSAL=null;
 const abs=(date,hm,tz)=>{const[y,m,d]=date.split('-').map(Number),[h,mi]=hm.split(':').map(Number);return Date.UTC(y,m-1,d,h,mi)-OFF[tz||'JST']*6e4};
 const fmt=(ms,tz)=>{const d=new Date(ms+OFF[tz]*6e4);return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')};
@@ -406,8 +446,8 @@ const isAdmin=()=>ME&&ME.role==='admin';
 // ---------- local cache + outbox (offline) ----------
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(_){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
 let OUT=LS.get('jt-out',[]);
-function useData(c){if(!c)return;DAYS=(c.days||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));BK=c.bookings||[];PREP=c.prep||[];DONE={};(c.done||[]).forEach(x=>DONE[x.stop_id]=1);ME=c.me||ME;EXP=(c.expenses||[]).slice();GF=(c.gifts||[]).slice();JR=(c.journal||[]).slice();PHOTOS=c.photos||[];INFO=c.info||{};PEOPLE=c.people||[];
-  OUT.forEach(o=>{if(o.t==='done'){if(o.op==='del')delete DONE[o.key];else DONE[o.row.stop_id]=1}if(o.t==='prep'){const p=PREP.find(x=>x.id===o.key);if(p)p.done=o.row.done}if(o.t==='bookings'){if(o.op==='del')BK=BK.filter(b=>b.id!==o.key);else{BK=BK.filter(b=>b.id!==o.row.id);BK.push(o.row)}}if(o.t==='expenses'){EXP=EXP.filter(x=>x.id!==o.key);if(o.op!=='del')EXP.push(o.row)}if(o.t==='journal'){JR=JR.filter(x=>x.id!==o.key);if(o.op!=='del')JR.push(o.row)}if(o.t==='gifts'){GF=GF.filter(x=>x.id!==o.key);if(o.op!=='del')GF.push(o.row)}});
+function useData(c){if(!c)return;DAYS=(c.days||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));BK=c.bookings||[];PREP=c.prep||[];DONE={};(c.done||[]).forEach(x=>DONE[x.stop_id]=1);ME=c.me||ME;EXP=(c.expenses||[]).slice();GF=(c.gifts||[]).slice();DOCS=c.docs||[];JR=(c.journal||[]).slice();PHOTOS=c.photos||[];INFO=c.info||{};PEOPLE=c.people||[];
+  OUT.forEach(o=>{if(o.t==='done'){if(o.op==='del')delete DONE[o.key];else DONE[o.row.stop_id]=1}if(o.t==='prep'){const p=PREP.find(x=>x.id===o.key);if(p)p.done=o.row.done}if(o.t==='bookings'){if(o.op==='del')BK=BK.filter(b=>b.id!==o.key);else{BK=BK.filter(b=>b.id!==o.row.id);BK.push(o.row)}}if(o.t==='expenses'){EXP=EXP.filter(x=>x.id!==o.key);if(o.op!=='del')EXP.push(o.row)}if(o.t==='journal'){JR=JR.filter(x=>x.id!==o.key);if(o.op!=='del')JR.push(o.row)}if(o.t==='gifts'){GF=GF.filter(x=>x.id!==o.key);if(o.op!=='del')GF.push(o.row)}if(o.t==='days'){DAYS=DAYS.map(d=>d.date===o.key?o.row:d)}});
   if(!sel&&DAYS.length){const td=dateIn(Date.now(),'JST');sel=(DAYS.find(d=>d.date===td)||DAYS.find(d=>d.date>td)||DAYS[0]).date}}
 function queue(o){OUT=OUT.filter(x=>!(x.t===o.t&&x.key===o.key));OUT.push(o);LS.set('jt-out',OUT);useData(LS.get('jt-cache',null));renderAll();flush()}
 async function flush(){
@@ -417,6 +457,7 @@ async function flush(){
       if(o.t==='done')r=o.op==='del'?await sb.from('done').delete().eq('stop_id',o.key):await sb.from('done').upsert(o.row);
       else if(o.t==='prep')r=await sb.from('prep').update({done:o.row.done,updated_at:new Date().toISOString()}).eq('id',o.key);
       else if(o.t==='bookings')r=o.op==='del'?await sb.from('bookings').delete().eq('id',o.key):await sb.from('bookings').upsert(o.row);
+      else if(o.t==='days')r=await sb.from('days').upsert(o.row);
       else if(o.t==='expenses'||o.t==='journal'||o.t==='gifts')r=o.op==='del'?await sb.from(o.t).delete().eq('id',o.key):await sb.from(o.t).upsert(o.row);
     }catch(_){return}
     if(r&&r.error&&/fetch|network/i.test(r.error.message||''))return;
@@ -429,9 +470,9 @@ async function pull(){
   await flush();
   try{
     const uid=(await sb.auth.getSession()).data.session?.user?.id;if(!uid)return;
-    const [d,b,p,t,me,ex,jr,ph,inf,pp,gf]=await Promise.all([sb.from('days').select('*').order('date'),sb.from('bookings').select('*'),sb.from('prep').select('*'),sb.from('done').select('stop_id'),sb.from('profiles').select('name,role').eq('id',uid).single(),sb.from('expenses').select('*'),sb.from('journal').select('*'),sb.from('photos').select('*'),sb.from('info').select('*'),sb.from('profiles').select('id,name,role'),sb.from('gifts').select('*')]);
+    const [d,b,p,t,me,ex,jr,ph,inf,pp,gf,dc]=await Promise.all([sb.from('days').select('*').order('date'),sb.from('bookings').select('*'),sb.from('prep').select('*'),sb.from('done').select('stop_id'),sb.from('profiles').select('name,role').eq('id',uid).single(),sb.from('expenses').select('*'),sb.from('journal').select('*'),sb.from('photos').select('*'),sb.from('info').select('*'),sb.from('profiles').select('id,name,role'),sb.from('gifts').select('*'),sb.from('documents').select('*')]);
     const e=[d,b,p,t,me].find(x=>x.error);if(e)throw e.error;const opt=x=>x.error?[]:x.data;
-    const c={days:d.data,bookings:b.data.map(x=>({...x,date:x.date,endDate:x.end_date||'',endTime:x.end_time||''})),prep:p.data,done:t.data,me:{...me.data,id:uid},expenses:opt(ex),journal:opt(jr),photos:opt(ph),info:Object.fromEntries(opt(inf).map(x=>[x.key,x.value])),people:opt(pp),gifts:opt(gf),at:Date.now()};
+    const c={days:d.data,bookings:b.data.map(x=>({...x,date:x.date,endDate:x.end_date||'',endTime:x.end_time||''})),prep:p.data,done:t.data,me:{...me.data,id:uid},expenses:opt(ex),journal:opt(jr),photos:opt(ph),info:Object.fromEntries(opt(inf).map(x=>[x.key,x.value])),people:opt(pp),gifts:opt(gf),docs:opt(dc),at:Date.now()};
     LS.set('jt-cache',c);useData(c);$('load').hidden=true;renderAll();route();
   }catch(_){}
   setSync();
@@ -467,6 +508,10 @@ function renderScene(){const d0=dateIn(Date.now(),'JST'),d=d0<'2026-12-25'?'2026
   $('flakes').innerHTML=snow?Array.from({length:26},(_,i)=>`<i class="flake" style="left:${(i*37)%100}%;animation-duration:${6+(i*7)%9}s;animation-delay:-${(i*13)%10}s;width:${2+(i%3)}px;height:${2+(i%3)}px"></i>`).join(''):''}
 const ICON={hotel:'🛏',train:'🚄',bus:'🚌',flight:'✈',ticket:'🎟',tour:'🗺',other:'📌'};
 
+async function callFn(name,body){const {data,error}=await sb.functions.invoke(name,{body});
+  if(error){let m=error.message;try{const j=await error.context.json();if(j&&j.error)m=j.error}catch(_){}
+    if(/Unknown request/.test(m))m='The server function is out of date. Redeploy the "'+name+'" function in Supabase with the latest code.';throw new Error(m)}
+  if(data&&data.error)throw new Error(data.error);return data}
 // ---------- rendering ----------
 function build(){stops=[];DAYS.forEach(d=>(d.stops||[]).forEach(s=>{const a=abs(d.date,s.start,s.tz);let b=abs(d.date,s.end,s.endTz||s.tz);while(b<=a)b+=864e5;stops.push({...s,date:d.date,a,b})}));stops.sort((x,y)=>x.a-y.a)}
 function tick(){const n=Date.now();$('cj').textContent=fmt(n,'JST');$('ci').textContent=fmt(n,'IST')}
@@ -501,9 +546,9 @@ function stopsHtml(date,list,n,interactive){return list.map(s=>{const now=intera
   return `<div class="st${now?' now':''}${interactive&&DONE[s.id]?' done':''}"><div class="t">${esc(s.start)}<small>–${esc(s.end)}</small>${ist}</div><div>
   <div class="k${s.kind==='work'?' work':''}">${esc(KIND[s.kind]||'')}${now?' · Now':''}</div><h3>${esc(s.title)}</h3><div class="small mute">${esc(s.place)}</div>
   ${s.how?`<div class="small">${esc(s.how)}${s.cost?' · '+esc(s.cost):''}</div>`:''}${s.food?`<div class="small">Food: ${esc(s.food)}</div>`:''}
-  ${interactive?`<div class="acts">${s.kind!=='work'?`<a href="${esc(maps(s))}" target="_blank" rel="noopener">Directions</a>`:''}<button data-done="${esc(s.id)}">${DONE[s.id]?'Undo':'Done'}</button></div>`:''}</div></div>`}).join('')}
+  ${interactive?`<div class="acts">${s.kind!=='work'?`<a href="${esc(maps(s))}" target="_blank" rel="noopener">Directions</a><button data-near="${esc(s.id)}">Nearby</button>`:''}<button data-done="${esc(s.id)}">${DONE[s.id]?'Undo':'Done'}</button>${isAdmin()?`<button data-edit="${esc(date)}|${esc(s.id)}">Edit</button>`:''}</div><div class="qt" data-nearbox="${esc(s.id)}" hidden></div>`:''}</div></div>`}).join('')}
 function renderDay(){const d=DAYS.find(x=>x.date===sel);if(!d){$('dayBody').innerHTML='';return}
-  const ct=CITY(d.date);$('dayBody').innerHTML=`<div class="banner">${scene(ct,ct==='okinawa'?'day':ct==='tokyo'?'night':ct==='fuji'?'dawn':'dusk')}<div class="bt">${esc(CNAME[ct][1])}</div></div><div class="dh"><h2>${esc(d.title)}</h2><div class="mute">${esc(dlabel(d.date))} · Night: ${esc(d.night)}</div></div>${wxChip(ct,d.date)}${bkFor(d.date).map(b=>bkHtml(b)).join('')}${stopsHtml(d.date,stops.filter(s=>s.date===d.date),Date.now(),true)}${jrFor(d.date)}`;const pu=photoFor(d.date,ct);if(pu)photoURL(pu).then(u=>{const bn=document.querySelector('#dayBody .banner');if(u&&bn){const im=new Image();im.src=u;im.alt='';bn.prepend(im);bn.querySelector('svg')?.remove()}});hydrateJr()}
+  const ct=CITY(d.date);$('dayBody').innerHTML=`<div class="banner">${scene(ct,ct==='okinawa'?'day':ct==='tokyo'?'night':ct==='fuji'?'dawn':'dusk')}<div class="bt">${esc(CNAME[ct][1])}</div></div><div class="dh"><h2>${esc(d.title)}</h2><div class="mute">${esc(dlabel(d.date))} · Night: ${esc(d.night)}</div></div>${wxChip(ct,d.date)}${bkFor(d.date).map(b=>bkHtml(b)).join('')}${stopsHtml(d.date,stops.filter(s=>s.date===d.date),Date.now(),true)}${isAdmin()?`<div class="row"><button data-addstop="${esc(d.date)}">+ Add stop</button><input id="shiftMin" inputmode="numeric" placeholder="± min" style="width:84px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:#0006;color:inherit;padding:0 10px"><button data-shift="${esc(d.date)}">Shift remaining stops</button></div>`:''}${shopsFor(d.date)}${jrFor(d.date)}`;const pu=photoFor(d.date,ct);if(pu)photoURL(pu).then(u=>{const bn=document.querySelector('#dayBody .banner');if(u&&bn){const im=new Image();im.src=u;im.alt='';bn.prepend(im);bn.querySelector('svg')?.remove()}});hydrateJr()}
 function renderBk(){const l=[...BK].sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));$('bkList').innerHTML=l.length?l.map(b=>bkHtml(b,true)).join(''):'<p class="mute">No bookings yet.</p>'}
 function renderPrep(){const pd=PREP.filter(p=>p.done).length;
   $('prepTop').innerHTML=`<div class="small">${pd} of ${PREP.length} done</div><div class="bar"><i style="width:${PREP.length?pd/PREP.length*100:0}%"></i></div>`;
@@ -511,16 +556,16 @@ function renderPrep(){const pd=PREP.filter(p=>p.done).length;
   $('prepList').innerHTML=Object.entries(g).map(([k,v])=>`<h3>${esc(k)}</h3>`+v.map(p=>`<label class="ck${p.done?' d':''}"><input type="checkbox" data-prep="${esc(p.id)}" ${p.done?'checked':''}><span>${esc(p.text)}</span></label>`).join('')).join('');
   $('who').innerHTML=ME?`Signed in as <b>${esc(ME.name||'')}</b> (${esc(ME.role)}) <button id="logout" style="margin-left:8px">Sign out</button>`:'';
 }
-function renderAll(){lastScene='';renderScene();build();renderNow();renderBar();renderDay();renderBk();renderPrep();renderMoney();renderMore();renderCards();renderJournal();renderPhotosAdmin();renderBrief();renderTools();renderGifts();renderApps();$('aiBk').hidden=!isAdmin();$('bkRead').hidden=!isAdmin()}
+function renderAll(){lastScene='';renderScene();build();renderNow();renderBar();renderDay();renderBk();renderPrep();renderMoney();renderMore();renderCards();renderJournal();renderPhotosAdmin();renderStatus();renderReminders();renderRecap();renderBrief();renderTools();renderGifts();renderApps();renderShopGuide();renderDocs();$('aiBk').hidden=!isAdmin();$('bkRead').hidden=!isAdmin()}
 
 function route(){
   const signed=!!LS.get('jt-cache',null)&&!!ME;
   let v=(location.hash||'#now').slice(1);
-  if(!signed)v='login';else if(!['now','days','bookings','prep','plan','money','more','cards','journal','photos','improve','snap','gifts','apps','help'].includes(v)||(['plan','photos','improve','snap'].includes(v)&&!isAdmin()))v='now';
+  if(!signed)v='login';else if(!['now','days','bookings','prep','plan','money','more','cards','journal','photos','improve','snap','gifts','apps','help','docs','book'].includes(v)||(['plan','photos','improve','snap'].includes(v)&&!isAdmin()))v='now';
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
-  const tab=['prep','cards','journal','photos','improve','plan','snap','gifts','apps','help'].includes(v)?'more':v;document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  const tab=['prep','cards','journal','photos','improve','plan','snap','gifts','apps','help','docs','book'].includes(v)?'more':v;document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   $('nav').style.visibility=v==='login'?'hidden':'visible';
-  if(v==='plan')loadHist();if(v==='improve')loadIdeas();scrollTo(0,0);
+  if(v==='plan')loadHist();if(v==='book')renderBook();if(v==='improve')loadIdeas();scrollTo(0,0);
 }
 addEventListener('hashchange',route);
 
@@ -531,7 +576,7 @@ document.addEventListener('click',async e=>{
   if(t.dataset.copy){try{await navigator.clipboard.writeText(t.dataset.copy);t.textContent='Copied'}catch(_){t.textContent=t.dataset.copy}return}
   if(t.dataset.done){const id=t.dataset.done;queue(DONE[id]?{t:'done',op:'del',key:id}:{t:'done',op:'up',key:id,row:{stop_id:id,by:ME&&ME.id,at:new Date().toISOString()}});return}
   if(t.dataset.del){if(t.dataset.sure)queue({t:'bookings',op:'del',key:t.dataset.del});else{t.dataset.sure=1;t.textContent='Tap again to delete'}return}
-  if(t.id==='logout'){await sb.auth.signOut().catch(()=>{});try{localStorage.removeItem('jt-cache');localStorage.removeItem('jt-out')}catch(_){}OUT=[];ME=null;DAYS=[];location.hash='#now';route();return}
+  if(t.id==='logout'){try{await caches.delete('jt-docs');await caches.delete('jt-photos')}catch(_){}await sb.auth.signOut().catch(()=>{});try{localStorage.removeItem('jt-cache');localStorage.removeItem('jt-out')}catch(_){}OUT=[];ME=null;DAYS=[];location.hash='#now';route();return}
   if(t.dataset.apply!==undefined)applyProposal();
   if(t.dataset.discard!==undefined){PROPOSAL=null;$('pcOut').innerHTML='';$('pcMsg').textContent='Discarded.'}
 });
@@ -560,8 +605,7 @@ $('bkRead').addEventListener('click',async()=>{const msg=$('bkMsg');
   if(!text&&!files.length){msg.textContent='Paste text or choose a photo first.';return}
   msg.textContent='Reading booking with AI…';
   try{const images=await Promise.all(files.map(shrink));
-    const {data,error}=await sb.functions.invoke('ai',{body:{kind:'booking',text,images}});
-    if(error||data.error)throw new Error((data&&data.error)||error.message);
+    const data=await callFn('ai',{kind:'booking',text,images});
     fill(data);msg.textContent='Check the details, then save.'}catch(err){msg.textContent='Could not read it: '+err.message}
 });
 $('bkForm').addEventListener('submit',e=>{e.preventDefault();
@@ -579,8 +623,7 @@ $('pcGo').addEventListener('click',async()=>{const msg=$('pcMsg'),c=$('pcText').
   if(!c){msg.textContent='Describe the change first.';return}
   if(!navigator.onLine){msg.textContent='AI needs internet. Try again when online.';return}
   msg.textContent='Asking AI for a new plan… (10–30 s)';$('pcOut').innerHTML='';
-  try{const {data,error}=await sb.functions.invoke('ai',{body:{kind:'plan',comment:c,now:new Date(Date.now()+OFF.JST*6e4).toISOString().slice(0,16)}});
-    if(error||data.error)throw new Error((data&&data.error)||error.message);
+  try{const data=await callFn('ai',{kind:'plan',comment:c,now:new Date(Date.now()+OFF.JST*6e4).toISOString().slice(0,16)});
     PROPOSAL={...data,comment:c};msg.textContent='';
     const days=data.days||[];
     $('pcOut').innerHTML=`<div class="chg"><b>Proposed change</b><p>${esc(data.summary)}</p>
@@ -669,9 +712,9 @@ function renderMoney(){const R=rate();
 
 // ---------- more hub ----------
 function renderMore(){const pd=PREP.filter(p=>p.done).length;
-  const TI={"prep": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>`, "cards": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`, "journal": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>`, "plan": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>`, "improve": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>`, "photos": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>`,"gifts": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/></svg>`,"apps": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>`,"help": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 1-1 1.7M12 17h0"/></svg>`,"snap": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>`};
+  const TI={"prep": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>`, "cards": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`, "journal": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>`, "plan": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>`, "improve": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>`, "photos": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>`,"gifts": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/></svg>`,"apps": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>`,"help": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 1-1 1.7M12 17h0"/></svg>`,"snap": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>`,"docs": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>`,"book": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/></svg>`};
   const T=[['#prep','prep','Prep checklist',pd+' of '+PREP.length+' done'],['#cards','cards','Cards & phrases','Taxi, emergency, Japanese'],['#journal','journal','Trip journal',JR.length+(JR.length===1?' entry':' entries')]];
-  T.push(['#gifts','gifts','Gifts & shopping',GF.filter(g=>g.bought).length+' of '+GF.length+' bought'],['#apps','apps','Japan apps','What to install'],['#help','help','How to use','Guide to this app']);
+  T.push(['#gifts','gifts','Gifts & shopping guide',GF.filter(g=>g.bought).length+' of '+GF.length+' bought'],['#docs','docs','Travel documents',DOCS.length+' saved'],['#apps','apps','Japan apps','What to install'],['#book','book','Memory book','Journal, photos and stats'],['#help','help','How to use','Guide to this app']);
   if(isAdmin())T.push(['#snap','snap','Snap and ask','Camera + AI help','adm'],['#plan','plan','Change plan','AI plan changes','adm'],['#improve','improve','Improve app','AI upgrades, ideas','adm'],['#photos','photos','Header photos',PHOTOS.length+' photos','adm']);
   $('tiles').innerHTML=T.map(t=>`<a href="${t[0]}" class="${t[4]||''}"><b>${TI[t[1]]}</b><span>${esc(t[2])}</span><small>${esc(t[3])}</small></a>`).join('');
   $('who').innerHTML=ME?`Signed in as <b>${esc(ME.name||'')}</b> (${esc(ME.role)}) <button id="logout" style="margin-left:8px">Sign out</button>`:''}
@@ -695,7 +738,7 @@ function renderPhotosAdmin(){if(!isAdmin())return;const cur=$('pKey').value;
 // ---------- admin: ideas & upgrades ----------
 async function loadIdeas(){if(!isAdmin()||!sb||!navigator.onLine)return;const {data}=await sb.from('ideas').select('*').order('created_at',{ascending:false});
   $('idList').innerHTML=(data||[]).map(i=>`<div class="ex"><div>${esc(i.text)}</div><div><button data-idst="${i.id}" data-st="${esc(i.status)}" style="min-height:34px;font-size:13px">${esc(i.status)}</button> <button data-iddel="${i.id}" style="min-height:34px;font-size:13px">✕</button></div></div>`).join('')||'<p class="mute small">No ideas yet.</p>'}
-async function upCall(body){const {data,error}=await sb.functions.invoke('upgrade',{body});if(error||(data&&data.error))throw new Error((data&&data.error)||error.message);return data}
+async function upCall(body){return callFn('upgrade',body)}
 
 // ---------- new actions ----------
 document.addEventListener('click',async e=>{
@@ -755,12 +798,15 @@ const qi=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const near=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 function renderTools(){$('tools').innerHTML=`<div class="qt">
   <a href="https://translate.google.com/?sl=ja&tl=en&op=translate" target="_blank" rel="noopener">${qi('tr')}Translate</a>
-  <a href="https://lens.google.com/" target="_blank" rel="noopener">${qi('lens')}Google Lens</a>
+  <a href="https://translate.google.com/?sl=ja&tl=en&op=images" target="_blank" rel="noopener">${qi('lens')}Photo translate</a>
   <a href="${near('public toilet')}" target="_blank" rel="noopener">${qi('pin')}Toilet</a>
   <a href="${near('7-Eleven ATM')}" target="_blank" rel="noopener">${qi('pin')}7-Eleven ATM</a>
   <a href="${near('drugstore pharmacy')}" target="_blank" rel="noopener">${qi('pin')}Pharmacy</a>
   <a href="${near('convenience store')}" target="_blank" rel="noopener">${qi('pin')}Konbini</a>
   <a href="${near('coin locker')}" target="_blank" rel="noopener">${qi('pin')}Coin locker</a>
+  <a href="${near('Indian restaurant')}" target="_blank" rel="noopener">${qi('pin')}Indian food</a>
+  <a href="${near('vegetarian restaurant')}" target="_blank" rel="noopener">${qi('pin')}Vegetarian</a>
+  <a href="${near('halal restaurant')}" target="_blank" rel="noopener">${qi('pin')}Halal</a>
   ${isAdmin()?`<a href="#snap" class="adm">${qi('cam')}Snap &amp; ask</a>`:`<a href="#cards">${qi('tr')}Phrases</a>`}</div>`}
 
 // ---------- gifts ----------
@@ -791,8 +837,152 @@ $('snPre').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 $('snFile').addEventListener('change',()=>{const f=$('snFile').files[0];$('snFn').textContent=f?'Photo ready':'';if(f){const im=$('snPrev');im.src=URL.createObjectURL(f);im.style.display='block'}});
 $('snGo').addEventListener('click',async()=>{const m=$('snMsg'),f=$('snFile').files[0];if(!f){m.textContent='Take or choose a photo first.';return}if(!navigator.onLine){m.textContent='Needs internet.';return}
   m.textContent='Looking at the photo…';$('snOut').hidden=true;
-  try{const b=await shrink(f);const {data,error}=await sb.functions.invoke('ai',{body:{kind:'snap',question:$('snQ').value.trim(),images:[b]}});if(error||data.error)throw new Error((data&&data.error)||error.message);
+  try{const b=await shrink(f);const data=await callFn('ai',{kind:'snap',question:$('snQ').value.trim(),images:[b]});
     $('snAns').textContent=data.answer||'No answer.';$('snOut').hidden=false;m.textContent=''}catch(err){m.textContent='Failed: '+err.message}});
+
+// ---------- nearby (per stop) ----------
+const nearAt=(q,s)=>`https://www.google.com/maps/search/${encodeURIComponent(q)}/@${s.lat},${s.lng},16z`;
+document.addEventListener('click',e=>{const t=e.target.closest('button[data-near]');if(!t)return;const s=stops.find(x=>x.id===t.dataset.near),box=document.querySelector(`[data-nearbox="${CSS.escape(t.dataset.near)}"]`);if(!s||!box)return;
+  if(!box.hidden){box.hidden=true;return}
+  box.innerHTML=[['Toilet','public toilet'],['ATM','7-Eleven ATM'],['Pharmacy','drugstore'],['Konbini','convenience store'],['Coin locker','coin locker'],['Food','restaurant'],['Indian food','Indian restaurant'],['Vegetarian','vegetarian restaurant'],['Halal','halal restaurant'],['Lift / elevator','elevator']].map(([l,q])=>`<a href="${esc(nearAt(q,s))}" target="_blank" rel="noopener">${qi('pin')}${esc(l)}</a>`).join('')+`<a href="https://translate.google.com/?sl=ja&tl=en&op=images" target="_blank" rel="noopener">${qi('lens')}Photo translate</a>`;box.hidden=false});
+
+// ---------- am I on schedule? ----------
+let POS=null,GEO=LS.get('jt-geo',false);
+const kmBetween=(a,b)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lng-a.lng),q=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(q))};
+function getPos(ask){if(!('geolocation' in navigator)||(!ask&&!GEO))return;navigator.geolocation.getCurrentPosition(p=>{POS={lat:p.coords.latitude,lng:p.coords.longitude,at:Date.now()};GEO=true;LS.set('jt-geo',true);renderStatus()},err=>{if(ask)$('status').insertAdjacentHTML('beforeend','<div class="small mute">Location not available: allow it in Settings › Safari › Location.</div>')},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
+function renderStatus(){const el=$('status');if(!el)return;const n=Date.now(),td=todayJ(),ds=stops.filter(s=>s.date===td&&s.kind!=='rest');
+  if(!ds.length||n<ds[0].a-3*36e5){el.innerHTML='';return}
+  const late=m=>m>10*6e4;let cls='',title='',sub='',target=null;
+  const near=POS?ds.filter(s=>s.kind!=='move'&&s.kind!=='flight'&&s.lat&&kmBetween(POS,s)<0.4).sort((a,b)=>Math.abs(a.a-n)-Math.abs(b.a-n))[0]:null;
+  if(near){target=near;
+    if(n>near.b&&late(n-near.b)){cls='bad';title='Behind by '+dur(n-near.b);const nx=ds.find(s=>s.a>=near.b&&s.id!==near.id);sub=`You're still at ${near.title}; the plan was to leave at ${near.end}.`+(nx?` Next: ${nx.title} at ${nx.start}.`:'')}
+    else if(n<near.a&&late(near.a-n)){cls='good';title='Ahead by '+dur(near.a-n);sub=`You're already at ${near.title} (planned from ${near.start}).`}
+    else{cls='ok';title='On schedule';sub=`You're at ${near.title} until about ${near.end}.`}}
+  else{const cur=ds.find(s=>s.a<=n&&n<s.b),nx=ds.find(s=>s.a>n);target=cur||nx;
+    if(!target){cls='ok';title='Day plan finished'}
+    else if(cur&&DONE[cur.id]&&nx){cls='good';title='Ahead by '+dur(nx.a-n);sub=`${cur.title} is done. Next: ${nx.title} at ${nx.start}.`;target=nx}
+    else if(cur&&POS&&cur.lat&&!['move','flight','work'].includes(cur.kind)&&kmBetween(POS,cur)>0.8){cls='bad';title='Not there yet';sub=`Planned: ${cur.title} since ${cur.start} (${dur(n-cur.a)} ago), until ${cur.end}.`+(nx?` Next: ${nx.title} at ${nx.start}.`:'')}
+    else if(cur){cls='ok';title=cur.kind==='move'?'On the move':'On schedule';sub=`Now: ${cur.title} until ${cur.end}.`}
+    else{cls='ok';title='On schedule';sub=`Next: ${nx.title} at ${nx.start} (in ${dur(nx.a-n)}).`}}
+  let pos='';if(target&&target.lat){if(POS){const d=kmBetween(POS,target);pos=d<0.4?`<div class="small">📍 You're at ${esc(target.place)}</div>`:`<div class="small">📍 ${d.toFixed(1)} km from ${esc(target.place)} · <a href="${esc(maps(target))}" target="_blank" rel="noopener" style="color:var(--cy)">Directions</a></div>`}
+    else pos=`<div class="row" style="margin-top:8px"><button data-geo>Use my location</button></div>`}
+  const col=cls==='bad'?'#ff4d3a':cls==='good'?'#5ef2b0':'#43e7ff';
+  el.innerHTML=`<div class="card" style="border-color:${col}88;box-shadow:0 0 18px ${col}33 inset"><div style="font:700 22px/1.2 'Chakra Petch',monospace;color:${col}">${esc(title)}</div>${sub?`<div class="small" style="margin-top:4px">${esc(sub)}</div>`:''}${pos}
+  ${cls==='bad'&&target&&!near?`<div class="row"><button data-done="${esc(target.id)}">Mark done / skip</button></div>`:''}</div>`}
+document.addEventListener('click',e=>{if(e.target.closest('button[data-geo]'))getPos(true)});
+setInterval(()=>{if(GEO&&!document.hidden)getPos(false)},120000);
+
+// ---------- shopping guide ----------
+const SHOPS=[
+ ['Ginza: Uniqlo flagship, Itoya stationery, Muji','tokyo',35.6717,139.7650,['2026-12-27','2026-12-30'],'Clothes, stationery, department-store food halls'],
+ ['Takeshita Street & Kiddy Land, Harajuku','tokyo',35.6680,139.7085,['2026-12-28'],'Kawaii fashion, Sanrio, Snoopy, character toys'],
+ ['Shibuya: Pokémon Center & Nintendo (Parco), Don Quijote MEGA','tokyo',35.6622,139.6987,['2026-12-28'],'Pokémon, Nintendo, everything shop (tax-free)'],
+ ['Nakamise Street, Asakusa','tokyo',35.7116,139.7966,['2026-12-29'],'Traditional souvenirs, fans, rice crackers'],
+ ['Tokyo Solamachi (Skytree)','tokyo',35.7101,139.8107,['2026-12-29'],'Pokémon Center Skytree Town, Ghibli shop, sweets'],
+ ['Ameyoko market, Ueno','tokyo',35.7106,139.7745,['2026-12-29'],'Cheap snacks, cosmetics, dried fruit'],
+ ['Akihabara: Yodobashi Akiba, anime shops','tokyo',35.6984,139.7731,['2026-12-29'],'Electronics, anime, figures, gachapon'],
+ ['Tokyo Station: Character Street & Okashi Land','tokyo',35.6812,139.7671,['2026-12-30'],'Pokémon, Ghibli, Hello Kitty shops; snack gift boxes'],
+ ['Tsukiji Outer Market','tokyo',35.6654,139.7707,['2026-12-30'],'Kitchen knives, tea, food souvenirs'],
+ ['Komachi Street, Kamakura','tokyo',35.3206,139.5512,['2026-12-31'],'Sweets, crafts, Ghibli shop'],
+ ['Kawaguchiko station shops','fuji',35.4986,138.7686,['2027-01-01','2027-01-02'],'Fuji-shaped cookies and sweets, local crafts'],
+ ['Shinsaibashi-suji & Dotonbori','osaka',34.6730,135.5014,['2027-01-03','2027-01-06'],'Pokémon Center Osaka (Daimaru), Don Quijote, Uniqlo, drugstores'],
+ ['Nishiki Market, Kyoto','kyoto',35.0050,135.7648,['2027-01-04'],'Matcha, pickles, knives, food stalls'],
+ ['Sannenzaka & Ninenzaka, Kyoto','kyoto',34.9965,135.7810,['2027-01-04'],'Pottery, matcha sweets, Totoro (Donguri) shop'],
+ ['Higashimuki Street, Nara','nara',34.6840,135.8279,['2027-01-05'],'Deer souvenirs, Nara sweets'],
+ ['Umeda: Hankyu, Grand Front, Kiddy Land','osaka',34.7036,135.4983,['2027-01-05'],'Department stores, toys, electronics'],
+ ['Arashiyama main street','kyoto',35.0150,135.6780,['2027-01-06'],'Ghibli Donguri shop, bamboo crafts, sweets'],
+ ['Den Den Town, Nipponbashi','osaka',34.6590,135.5065,['2027-01-06'],'Anime, figures, retro games'],
+ ['Kuromon Market','osaka',34.6654,135.5066,['2027-01-07'],'Food gifts, snacks'],
+ ['Kokusai-dori & Makishi market, Naha','okinawa',26.2150,127.6856,['2027-01-07','2027-01-09'],'Beni-imo tarts, chinsuko cookies, brown sugar, Don Quijote'],
+ ['Tsuboya pottery street, Naha','okinawa',26.2120,127.6920,['2027-01-07'],'Okinawa pottery, shisa lion figures'],
+ ['American Village, Chatan','okinawa',26.3165,127.7573,['2027-01-09'],'Fashion, Okinawa souvenirs by the sea'],
+ ['Naha Airport souvenir hall','okinawa',26.2064,127.6466,['2027-01-10'],'Last-minute Okinawa sweets']];
+const IDEAS={Daughter:['Pokémon or Sanrio plush (Pokémon Center, Kiddy Land)','Gachapon capsule toys (¥300–500 each)','Stickers, stationery and hair clips (Loft, Daiso)','Character bento box and kids chopsticks','Sumikko Gurashi or Anpanman toys','Kids winter wear (Uniqlo, GU)'],
+ Wife:['Japanese skincare: Hada Labo, Melano CC, sheet masks (drugstores, tax-free)','Sunscreen: Biore UV or Anessa','Kyoto matcha sweets or Uji tea','Handkerchiefs or furoshiki wrapping cloth','Teacups or pottery (Kyoto, Okinawa)','Ryukyu glass from Okinawa'],
+ Family:['Matcha and sencha tea from Kyoto','Snack boxes: Tokyo Banana, Royce chocolate, special KitKat flavours','Beni-imo tarts and chinsuko from Okinawa','Heat packs (Hokkairo) for elders in winter','Eye drops (Rohto, Sante)'],
+ 'Team / colleagues':['Individually wrapped snack boxes (Tokyo Station, airports)','KitKat flavour packs','Small Daiso gifts and chopstick sets'],
+ 'Karthik (host)':['Bring Indian sweets or snacks from home','Treat him to the thank-you dinner'],
+ 'For yourself':['Uniqlo Heattech and jackets','Kitchen knife (Nishiki or Tsukiji; check in, never cabin)','Electronics: Japan is 100 V, check voltage and India warranty']};
+const SHOP_TIPS='Tax-free: spend over ¥5,000 in one shop and show your passport. Knives and liquids over 100 ml cannot go in cabin bags, and your return flight allows only 7 kg cabin.';
+function shopCard(s,showDays){return `<div class="ex"><div><b style="font-family:inherit;text-align:start">${esc(s[0])}</b><div class="small mute">${esc(s[5])}${showDays?' · '+s[4].map(dlabel).map(esc).join(', '):''}</div></div><div><a class="go" style="min-height:38px;padding:0 12px;font-size:13px;display:inline-flex;align-items:center;border-radius:10px;text-decoration:none" href="${esc(maps({lat:s[2],lng:s[3]}))}" target="_blank" rel="noopener">Go</a></div></div>`}
+function shopsFor(date){const l=SHOPS.filter(s=>s[4].includes(date));return l.length?`<h3 style="margin-top:22px;font-size:18px">Shopping nearby today</h3><div class="card" style="margin-top:6px">${l.map(s=>shopCard(s,false)).join('')}</div>`:''}
+function renderShopGuide(){const box=$('shopGuide');if(!box)return;const cities=['tokyo','fuji','kyoto','nara','osaka','okinawa'];
+  box.innerHTML=`<div class="card"><h3>Gift ideas</h3><p class="small mute">${esc(SHOP_TIPS)}</p>${Object.entries(IDEAS).map(([who,l])=>`<details style="margin-top:10px"><summary style="font-weight:700;cursor:pointer;min-height:36px">${esc(who)}</summary>${l.map(i=>`<div class="ex"><div class="small">${esc(i)}</div><button data-gidea="${esc(who)}|${esc(i)}" style="min-height:34px;font-size:13px">+ List</button></div>`).join('')}</details>`).join('')}</div>
+  <div class="card"><h3>Where to shop</h3>${cities.map(c=>{const l=SHOPS.filter(s=>s[1]===c);return l.length?`<h3 style="margin-top:14px;font-size:16px;color:var(--cy)">${esc(CNAME[c][1])}</h3>`+l.map(s=>shopCard(s,true)).join(''):''}).join('')}</div>`}
+document.addEventListener('click',e=>{const t=e.target.closest('button[data-gidea]');if(!t)return;const [who,item]=t.dataset.gidea.split('|');const id='g'+Date.now().toString(36);
+  queue({t:'gifts',op:'up',key:id,row:{id,for_whom:who,item,budget_inr:null,paid_jpy:null,bought:false,created_by:ME.id}});t.textContent='Added ✓';t.disabled=true});
+
+// ---------- manual plan editing (admin) ----------
+const sortKey=s=>{const[h,m]=s.start.split(':').map(Number);return (h<4?h+24:h)*60+m};
+function saveDay(date,newStops){const d=DAYS.find(x=>x.date===date);if(!d)return;const row={date:d.date,n:d.n,title:d.title,night:d.night,base:d.base||null,stops:[...newStops].sort((a,b)=>sortKey(a)-sortKey(b)),updated_at:new Date().toISOString()};queue({t:'days',op:'up',key:date,row})}
+const SF=[['start','Start','time'],['end','End','time'],['kind','Type','sel'],['title','What','text','full'],['place','Place','text','full'],['how','How to get there','text','full'],['cost','Cost','text'],['food','Food','text']];
+function editForm(date,s){const k=['see','food','move','flight','rest','work'];return `<form class="ed" data-ef="${esc(date)}|${esc(s?s.id:'')}">${SF.map(([f,l,t,c])=>`<label class="${c||''}">${l}${t==='sel'?`<select name="${f}">${k.map(x=>`<option ${s&&s.kind===x?'selected':''}>${x}</option>`).join('')}</select>`:`<input name="${f}" type="${t}" value="${esc(s?s[f]||'':'')}" ${f==='title'?'required':''}>`}</label>`).join('')}
+  <div class="row full" style="margin-top:4px"><button class="pri" type="submit">Save</button><button type="button" data-ecancel>Cancel</button>${s?`<button type="button" data-edel="${esc(date)}|${esc(s.id)}">Delete stop</button>`:''}</div></form>`}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!isAdmin())return;
+  if(t.dataset.edit){const [date,id]=t.dataset.edit.split('|'),d=DAYS.find(x=>x.date===date),s=d&&d.stops.find(x=>x.id===id);const host=t.closest('.st');if(!s||!host||host.nextElementSibling?.matches('form.ed'))return;host.insertAdjacentHTML('afterend',editForm(date,s));return}
+  if(t.dataset.addstop){const date=t.dataset.addstop;if(document.querySelector('form.ed[data-ef$="|"]'))return;t.insertAdjacentHTML('afterend',editForm(date,null));return}
+  if(t.dataset.ecancel!==undefined){t.closest('form.ed').remove();return}
+  if(t.dataset.edel){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Tap again to delete';return}const [date,id]=t.dataset.edel.split('|'),d=DAYS.find(x=>x.date===date);saveDay(date,d.stops.filter(x=>x.id!==id));return}
+  if(t.dataset.shift){const date=t.dataset.shift,box=document.getElementById('shiftMin'),m=parseInt(box&&box.value,10);if(!m)return;const d=DAYS.find(x=>x.date===date),n=Date.now(),td=todayJ();
+    const mv=hm=>{let[h,mi]=hm.split(':').map(Number);let x=((h*60+mi+m)%1440+1440)%1440;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
+    saveDay(date,d.stops.map(s=>{if(DONE[s.id]||['work','flight'].includes(s.kind))return s;if(date===td&&abs(date,s.start,s.tz)<n-15*6e4)return s;return{...s,start:mv(s.start),end:mv(s.end)}}));return}
+});
+document.addEventListener('submit',e=>{const f=e.target.closest('form.ed');if(!f)return;e.preventDefault();const [date,id]=f.dataset.ef.split('|'),d=DAYS.find(x=>x.date===date);if(!d)return;
+  const v={};SF.forEach(([k])=>v[k]=f.elements[k].value.trim());if(!/^\d\d:\d\d$/.test(v.start)||!/^\d\d:\d\d$/.test(v.end)){return}
+  let list;if(id){list=d.stops.map(s=>{if(s.id!==id)return s;const o={...s,...v};if(v.place!==s.place){delete o.lat;delete o.lng}return o})}
+  else{const tz=CITY(date)==='travel'?(d.stops[0]||{}).tz||'JST':'JST';list=[...d.stops,{...v,id:date+'-m'+Date.now().toString(36),tz}]}
+  saveDay(date,list)});
+
+// ---------- documents wallet ----------
+async function blobURL(bucket,path,cacheName){const key=cacheName+':'+path;if(PURL[key])return PURL[key];try{const c=await caches.open(cacheName),rq=new Request(location.origin+'/__'+bucket+'/'+path);let r=await c.match(rq);
+  if(!r&&sb&&navigator.onLine){const {data,error}=await sb.storage.from(bucket).download(path);if(error||!data)return null;await c.put(rq,new Response(data,{headers:{'Content-Type':data.type||''}}));r=await c.match(rq)}
+  if(!r)return null;return PURL[key]=URL.createObjectURL(await r.blob())}catch(_){return null}}
+function renderDocs(){if(!ME)return;$('docNote').textContent=isAdmin()?'Private: you see everyone\'s documents. Umashankar sees only his own. Saved on this phone for offline use.':'Private: only you (and Sunil as admin) can see your documents. Saved on this phone for offline use.';
+  const ppl=PEOPLE.length?PEOPLE:[ME];$('d_ownerL').hidden=!isAdmin();const cur=$('d_owner').value;$('d_owner').innerHTML=ppl.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');$('d_owner').value=cur||ME.id;
+  const by={};DOCS.forEach(d=>(by[d.owner]=by[d.owner]||[]).push(d));
+  $('docList').innerHTML=Object.keys(by).length?Object.entries(by).map(([o,l])=>`<h3 style="margin-top:12px;font-size:16px;color:var(--cy)">${esc(nameOf(o))}</h3>`+l.map(d=>`<div class="doc"><div class="th" data-dth="${esc(d.id)}">${/pdf/.test(d.mime||'')?'PDF':''}</div><div><b>${esc(d.title)}</b><div class="small mute">${esc(d.kind||'')}</div></div><div><button data-dopen="${esc(d.id)}" style="min-height:38px;font-size:13px">Open</button>${(isAdmin()||d.owner===ME.id)?` <button data-ddel="${esc(d.id)}" style="min-height:38px;font-size:13px">✕</button>`:''}</div></div>`).join('')).join(''):'<p class="mute small">No documents yet.</p>';
+  DOCS.filter(d=>!/pdf/.test(d.mime||'')).forEach(d=>blobURL('docs',d.path,'jt-docs').then(u=>{const th=document.querySelector(`[data-dth="${CSS.escape(d.id)}"]`);if(u&&th)th.innerHTML=`<img src="${u}" alt="">`}))}
+$('d_file').addEventListener('change',()=>{const f=$('d_file').files[0];$('d_fn').textContent=f?f.name:'';if(f&&!$('d_title').value)$('d_title').value=f.name.replace(/\.[^.]+$/,'')});
+$('d_save').addEventListener('click',async()=>{const m=$('d_msg'),f=$('d_file').files[0],title=$('d_title').value.trim();if(!f||!title){m.textContent='Add a title and choose a file.';return}if(!navigator.onLine){m.textContent='Uploading needs internet.';return}
+  const owner=isAdmin()?($('d_owner').value||ME.id):ME.id,id='d'+Date.now().toString(36),pdf=/pdf/.test(f.type);if(pdf&&f.size>10e6){m.textContent='PDF is over 10 MB.';return}
+  m.textContent='Uploading…';try{const body=pdf?f:await shrinkBlob(f,2200),mime=pdf?'application/pdf':'image/jpeg',path=owner+'/'+id+(pdf?'.pdf':'.jpg');
+    let r=await sb.storage.from('docs').upload(path,body,{contentType:mime});if(r.error)throw r.error;
+    r=await sb.from('documents').insert({id,owner,title,kind:$('d_kind').value,path,mime,created_by:ME.id});if(r.error)throw r.error;
+    $('d_file').value='';$('d_title').value='';$('d_fn').textContent='';m.textContent='Saved.';await pull()}catch(err){m.textContent='Failed: '+err.message}});
+$('d_sync').addEventListener('click',async()=>{const b=$('d_sync');let ok=0;b.textContent='Saving…';for(const d of DOCS){if(await blobURL('docs',d.path,'jt-docs'))ok++}b.textContent=`${ok} of ${DOCS.length} saved for offline`});
+document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.dopen){const d=DOCS.find(x=>x.id===t.dataset.dopen);if(!d)return;const u=await blobURL('docs',d.path,'jt-docs');if(!u){t.textContent='Needs internet once';return}
+    if(/pdf/.test(d.mime||'')){const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.click()}else{$('dvT').textContent=d.title;$('dvImg').src=u;$('docView').classList.add('on')}return}
+  if(t.id==='dvX'){$('docView').classList.remove('on');return}
+  if(t.dataset.ddel){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Tap again';return}const d=DOCS.find(x=>x.id===t.dataset.ddel);try{await sb.from('documents').delete().eq('id',d.id);await sb.storage.from('docs').remove([d.path])}catch(_){}pull();return}
+});
+addEventListener('online',()=>{DOCS.forEach(d=>blobURL('docs',d.path,'jt-docs'))});
+
+// ---------- reminders ----------
+function renderReminders(){const n=Date.now(),L=[],at=(d,t,tz)=>abs(d,t,tz),H=36e5;
+  const add=(from,to,txt)=>{if(n>=from&&n<to)L.push(txt)};
+  add(at('2026-12-23','23:50','IST'),at('2026-12-25','20:00','IST'),'Scoot online check-in is open (flyscoot.com, PNR G7E2JF). Check your cabin bag allowance.');
+  add(at('2026-12-24','18:00','IST'),at('2026-12-25','09:00','IST'),'Tomorrow: leave home by 09:00 for SMVT (Humsafar 10:15).');
+  add(at('2026-12-29','00:00','JST'),at('2026-12-30','16:30','JST'),'Send big bags by takkyubin to your Osaka hotel by 30 Dec (deliver on 3 Jan).');
+  add(at('2027-01-03','00:00','JST'),at('2027-01-07','08:00','JST'),'Add a 20 kg checked bag to the Peach flight on flypeach.com before 7 Jan.');
+  add(at('2027-01-08','00:00','JST'),at('2027-01-10','12:00','JST'),'AirAsia OF7UUW: check in online in the airasia MOVE app; cabin limit 7 kg on the way home.');
+  const td=todayJ(),i=DAYS.findIndex(d=>d.date===td);
+  if(i>=0&&i<DAYS.length-1){const d=DAYS[i],nx=DAYS[i+1],hr=+fmt(n,'JST').slice(0,2);if(nx.night!==d.night&&hr>=18)L.push(`Pack tonight: tomorrow you move to ${nx.night}.`)}
+  const mv=stops.find(s=>s.date===td&&['move','flight'].includes(s.kind)&&!DONE[s.id]&&s.a>n&&s.a-n<3*H);if(mv)L.push(`Leave by ${mv.start}: ${mv.title}.`);
+  $('reminders').innerHTML=L.length?`<div class="warn rem"><b>Reminders</b><ul style="margin:6px 0 0;padding-left:18px">${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+
+// ---------- end-of-day recap ----------
+function renderRecap(){const n=Date.now(),td=todayJ(),hr=+fmt(n,'JST').slice(0,2),i=DAYS.findIndex(d=>d.date===td);if(i<0||hr<19){$('recap').innerHTML='';return}
+  const ds=stops.filter(s=>s.date===td&&s.kind!=='work'),dn=ds.filter(s=>DONE[s.id]).length,R=rate(),sp=EXP.filter(e=>e.date===td).reduce((a,e)=>a+toJ(e),0),tot=EXP.reduce((a,e)=>a+toJ(e),0),nd=DAYS[i+1],nf=nd&&stops.find(s=>s.date===nd.date),jr=JR.some(j=>j.date===td);
+  $('recap').innerHTML=`<div class="card"><h3>Today's recap</h3><div class="stats"><div><b>${dn}/${ds.length}</b><span>Stops done</span></div><div><b>${yen(sp)}</b><span>Spent today</span></div><div><b>${yen(tot)}</b><span>Trip total</span></div></div>
+  ${nf?`<p class="small" style="margin-top:10px">Tomorrow first: <b>${esc(nf.start)}</b> ${esc(nf.title)}${nf.how?` <span class="mute">(${esc(nf.how)})</span>`:''}</p>`:''}
+  ${jr?'':'<div class="acts"><a href="#journal">Add today to the journal</a></div>'}</div>`}
+
+// ---------- memory book ----------
+function renderBook(){const R=rate(),tot=EXP.reduce((a,e)=>a+toJ(e),0),dn=stops.filter(s=>DONE[s.id]).length,places=new Set(stops.filter(s=>s.kind==='see').map(s=>s.place)).size;
+  $('bookBody').innerHTML=`<div class="card"><h3>Japan, 25 Dec 2026 – 11 Jan 2027</h3><p class="small">${esc((PEOPLE.map(p=>p.name).join(' & '))||'')}</p><div class="stats"><div><b>${DAYS.length}</b><span>Days</span></div><div><b>${dn}</b><span>Stops done</span></div><div><b>${places}</b><span>Places</span></div></div><p class="small" style="margin-top:8px">Total spend ${yen(tot)} (${inr(tot*R.r)}) · ${GF.filter(g=>g.bought).length} gifts bought</p></div>`+
+  DAYS.map(d=>{const j=JR.filter(x=>x.date===d.date),seen=stops.filter(s=>s.date===d.date&&s.kind==='see').map(s=>s.title);return `<div class="card day"><h3>${esc(dlabel(d.date))} · ${esc(d.title)}</h3>${seen.length?`<p class="small mute">${esc(seen.join(' · '))}</p>`:''}${j.map(x=>`${x.text?`<p>${esc(x.text)}</p>`:''}${x.photo_path?`<img data-jp="${esc(x.photo_path)}" alt="">`:''}<p class="small mute">${esc(nameOf(x.author))}</p>`).join('')}</div>`}).join('');hydrateJr()}
+$('bkPrint').addEventListener('click',()=>{try{window.print()}catch(_){}});
 
 // ---------- start ----------
 const cache=LS.get('jt-cache',null);if(cache){useData(cache);$('load').hidden=true;renderAll()}
@@ -802,7 +992,7 @@ route();
 (async()=>{if(!sb)return;const {data}=await sb.auth.getSession();if(data.session){await pull()}else{$('load').hidden=true;route()}})();
 addEventListener('online',()=>{pull();loadWx();loadRate()});loadWx();loadRate();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
-tick();renderScene();setInterval(()=>{tick();renderScene();if(stops.length)renderNow()},30000);setInterval(()=>pull(),120000);
+tick();renderScene();getPos(false);setInterval(()=>{tick();renderScene();if(stops.length){renderNow();renderStatus()}},30000);setInterval(()=>pull(),120000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

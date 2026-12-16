@@ -70,7 +70,7 @@ header h1{font-size:clamp(32px,7vw,48px);font-weight:900;text-shadow:0 2px 18px 
 .clocks small{display:block;font:500 11px/1.2 "Zen Kaku Gothic New",sans-serif;opacity:.75;margin-bottom:2px}
 .tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;display:flex;gap:2px;padding:6px;background:var(--glass);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 40px #0009;max-width:calc(100% - 20px)}
 .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:62px;min-height:50px;justify-content:center;color:var(--mute);text-decoration:none;font-size:11px;font-weight:700;border-radius:16px;padding:4px 8px}
-.tabbar a b{font-size:16px;font-weight:700;line-height:1}
+.tabbar a svg{display:block}
 .tabbar a[aria-current=page]{color:#fff;background:linear-gradient(135deg,#ff4d3a,#ff7a3a);box-shadow:0 0 18px #ff4d3a77}
 .tw{position:absolute;inset:0;pointer-events:none}
 .flake{position:absolute;top:-6px;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
@@ -78,9 +78,9 @@ header h1{font-size:clamp(32px,7vw,48px);font-weight:900;text-shadow:0 2px 18px 
 @keyframes tw{50%{opacity:.25}}
 </style>
 <header id="top"><div id="scene" aria-hidden="true"></div><div class="tw" id="flakes" aria-hidden="true"></div>
-<div class="wrap hd"><div><div class="city" id="city">日本</div><h1>Japan trip</h1><div id="sub">25 Dec – 11 Jan · Tokyo · Fuji · Osaka · Kyoto · Nara · Okinawa</div></div>
-<div class="clocks"><div><small>Japan 日本</small><span id="cj">--:--</span></div><div><small>India</small><span id="ci">--:--</span></div></div></div></header>
-<nav id="nav" class="tabbar"><a href="#now"><b>今</b>Now</a><a href="#days"><b>日程</b>Days</a><a href="#bookings"><b>予約</b>Bookings</a><a href="#money"><b>お金</b>Money</a><a href="#more"><b>他</b>More</a></nav>
+<div class="wrap hd"><div><div class="city" id="city">Japan</div><h1>Japan trip</h1><div id="sub">25 Dec – 11 Jan · Tokyo · Fuji · Osaka · Kyoto · Nara · Okinawa</div></div>
+<div class="clocks"><div><small>Japan</small><span id="cj">--:--</span></div><div><small>India</small><span id="ci">--:--</span></div></div></div></header>
+<nav id="nav" class="tabbar"><a href="#now"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Now</a><a href="#days"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Days</a><a href="#bookings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/><path d="M14 7v12"/></svg>Bookings</a><a href="#money"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v0M18 15v0"/></svg>Money</a><a href="#more"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>More</a></nav>
 
 <style>
 main{padding:20px 0 60px}
@@ -229,9 +229,9 @@ section[data-v]{display:none}section[data-v].on{display:block}
 .ex b{font:700 16px "Chakra Petch",monospace;text-align:end}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .tiles a{display:block;min-height:110px;padding:16px;border-radius:18px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);position:relative;overflow:hidden}
-.tiles a b{display:block;font-size:30px;font-weight:900;color:var(--cy);text-shadow:0 0 14px #43e7ff66}
+.tiles a b{display:block;color:var(--cy);filter:drop-shadow(0 0 8px #43e7ff88);margin-bottom:8px}.tiles a b svg{width:30px;height:30px}
 .tiles a span{font-weight:700}.tiles a small{display:block;color:var(--mute);font-size:13px}
-.tiles a.adm{border-color:#ff4d3a66}.tiles a.adm b{color:var(--redk);text-shadow:0 0 14px #ff4d3a66}
+.tiles a.adm{border-color:#ff4d3a66}.tiles a.adm b{color:var(--redk);filter:drop-shadow(0 0 8px #ff4d3a88)}
 .ja{font-size:22px;font-weight:900;line-height:1.35;margin:6px 0}
 .ph{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}
 .ph .j{font-size:19px;font-weight:700}.ph .r{color:var(--cy);font-size:14px}.ph .e{color:var(--mute);font-size:14px}
@@ -250,7 +250,7 @@ section[data-v]{display:none}section[data-v].on{display:block}
 </style>
 
 <section data-v="money">
-<h2 class="pt"><small>お金</small>Money</h2>
+<h2 class="pt">Money</h2>
 <div class="card"><h3>Yen ↔ Rupee</h3>
 <div class="conv"><label>Japanese yen ¥<input id="cvJ" inputmode="decimal" value="1000"></label><span style="padding-bottom:12px">=</span><label>Indian rupees ₹<input id="cvI" inputmode="decimal"></label></div>
 <div class="small mute" id="rateLine" style="margin-top:8px"></div>
@@ -272,13 +272,13 @@ section[data-v]{display:none}section[data-v].on{display:block}
 </section>
 
 <section data-v="more">
-<h2 class="pt"><small>他</small>More</h2>
+<h2 class="pt">More</h2>
 <div class="tiles" id="tiles"></div>
 <div class="note" id="who"></div>
 </section>
 
 <section data-v="cards">
-<h2 class="pt"><small>案内</small>Cards &amp; phrases</h2>
+<h2 class="pt">Cards &amp; phrases</h2>
 <p class="mute small">Tap any card to show it full screen to a taxi driver or staff. Works offline.</p>
 <div id="driverCards"></div>
 <h3 style="margin-top:22px;font-size:18px">Emergency</h3><div id="emerg"></div>
@@ -286,7 +286,7 @@ section[data-v]{display:none}section[data-v].on{display:block}
 </section>
 
 <section data-v="journal">
-<h2 class="pt"><small>日記</small>Trip journal</h2>
+<h2 class="pt">Trip journal</h2>
 <div class="card"><h3>Add to journal</h3>
 <div class="fgrid"><label>Date<input id="jDate" type="date"></label></div>
 <textarea id="jText" placeholder="What happened today?" style="margin-top:10px"></textarea>
@@ -296,7 +296,7 @@ section[data-v]{display:none}section[data-v].on{display:block}
 </section>
 
 <section data-v="photos">
-<h2 class="pt"><small>写真</small>Header photos</h2>
+<h2 class="pt">Header photos</h2>
 <p class="mute small">Your photo replaces the drawing for a city or a single day. Day photos win over city photos.</p>
 <div class="card"><div class="fgrid"><label>Show for<select id="pKey"></select></label></div>
 <div class="row"><label class="pill" style="min-height:44px;display:inline-flex;align-items:center;padding:0 14px;cursor:pointer">Choose photo<input id="pFile" type="file" accept="image/*" hidden></label><button class="pri" id="pUp">Upload</button></div><div id="pMsg" class="small"></div></div>
@@ -304,7 +304,7 @@ section[data-v]{display:none}section[data-v].on{display:block}
 </section>
 
 <section data-v="improve">
-<h2 class="pt"><small>改善</small>Improve the app</h2>
+<h2 class="pt">Improve the app</h2>
 <div class="card"><h3>AI upgrade</h3>
 <p class="mute small">Describe a change, for example "Add a tip calculator to Money" or "Make the Now screen show tomorrow's first stop". AI builds a preview; the live app only changes when you tap Publish. Do this with good internet, not on travel days.</p>
 <textarea id="upReq" placeholder="What should change?"></textarea>
@@ -373,7 +373,7 @@ function setSync(){const c=LS.get('jt-cache',null);const s=$('sync');if(!s)retur
 
 // ---------- illustrated scenes ----------
 const CITY=d=>d<'2026-12-27'?'travel':d<'2027-01-01'?'tokyo':d<'2027-01-03'?'fuji':d==='2027-01-04'||d==='2027-01-06'?'kyoto':d==='2027-01-05'?'nara':d<'2027-01-07'?'osaka':d<'2027-01-10'?'okinawa':'travel';
-const CNAME={travel:['移動','On the move'],tokyo:['東京','Tokyo'],fuji:['富士山','Mt Fuji · Kawaguchiko'],kyoto:['京都','Kyoto'],nara:['奈良','Nara & Osaka'],osaka:['大阪','Osaka'],okinawa:['沖縄','Okinawa']};
+const CNAME={travel:['','On the move','Travel'],tokyo:['','Tokyo','Tokyo'],fuji:['','Mt Fuji · Kawaguchiko','Fuji'],kyoto:['','Kyoto','Kyoto'],nara:['','Nara & Osaka','Nara'],osaka:['','Osaka','Osaka'],okinawa:['','Okinawa','Okinawa']};
 function tod(){const h=new Date(Date.now()+OFF.JST*6e4).getUTCHours();return h>=5&&h<8?'dawn':h>=8&&h<16?'day':h>=16&&h<18?'dusk':'night'}
 const SKY={dawn:['#232655','#c8607a','#ffc48a'],day:['#2f7fd6','#7fc0f2','#d6efff'],dusk:['#1d1747','#b8476b','#ff9a5a'],night:['#03061a','#0c1440','#1d2a6b']};
 function rnd(s){let x=s;return()=>(x=(x*9301+49297)%233280)/233280}
@@ -393,7 +393,7 @@ function scene(city,t){
 }
 let lastScene='';
 function renderScene(){const d0=dateIn(Date.now(),'JST'),d=d0<'2026-12-25'?'2026-12-25':d0,c=CITY(d),t=tod(),key=c+t;if(key===lastScene)return;lastScene=key;
-  const pu=photoFor(d,c);$('scene').innerHTML=scene(c,t);if(pu)photoURL(pu).then(u=>{if(u)$('scene').innerHTML=`<img class="hp" src="${u}" alt="">`});$('city').textContent=CNAME[c][0]+' · '+CNAME[c][1];
+  const pu=photoFor(d,c);$('scene').innerHTML=scene(c,t);if(pu)photoURL(pu).then(u=>{if(u)$('scene').innerHTML=`<img class="hp" src="${u}" alt="">`});$('city').textContent=CNAME[c][1];
   const snow=(c==='fuji'||c==='tokyo'||c==='kyoto')&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
   $('flakes').innerHTML=snow?Array.from({length:26},(_,i)=>`<i class="flake" style="left:${(i*37)%100}%;animation-duration:${6+(i*7)%9}s;animation-delay:-${(i*13)%10}s;width:${2+(i%3)}px;height:${2+(i%3)}px"></i>`).join(''):''}
 const ICON={hotel:'🛏',train:'🚄',bus:'🚌',flight:'✈',ticket:'🎟',tour:'🗺',other:'📌'};
@@ -426,7 +426,7 @@ function renderNow(){
   $('nexts').innerHTML=nx.filter(s=>!cur||s.id!==cur.id).map((s,i)=>`<div class="next"><span class="pill">${i?'Later':'Next'} · ${esc(dlabel(s.date))} ${esc(s.start)} ${esc(s.tz)} · in ${esc(dur(s.a-n))}</span><h3>${esc(s.title)}</h3><div class="small mute">${esc(s.place)}</div>${s.how?`<div class="small">${esc(s.how)}${s.cost?' · '+esc(s.cost):''}</div>`:''}<div class="acts"><a href="${esc(maps(s))}" target="_blank" rel="noopener">Directions</a></div></div>`).join('');
   const tdy=dateIn(n,'JST');$('nexts').insertAdjacentHTML('afterbegin',lateBanner(n)+wxChip(CITY(tdy),tdy,true));const bks=bkFor(tdy);$('todayBk').innerHTML=bks.length?'<h3 style="margin:22px 0 0;font-size:18px">Today\'s bookings</h3>'+bks.map(b=>bkHtml(b)).join(''):'';
 }
-function renderBar(){$('dayBar').innerHTML=DAYS.map((d,i)=>`<button data-day="${esc(d.date)}" aria-pressed="${d.date===sel}"><i>${esc(CNAME[CITY(d.date)][0])}</i><b>${esc(dlabel(d.date))}</b><span class="small">Day ${i+1}</span></button>`).join('')}
+function renderBar(){$('dayBar').innerHTML=DAYS.map((d,i)=>`<button data-day="${esc(d.date)}" aria-pressed="${d.date===sel}"><i>${esc(CNAME[CITY(d.date)][2])}</i><b>${esc(dlabel(d.date))}</b><span class="small">Day ${i+1}</span></button>`).join('')}
 const KIND={see:'See',food:'Eat',move:'Travel',flight:'Flight',rest:'Rest',work:'Work'};
 function stopsHtml(date,list,n,interactive){return list.map(s=>{const now=interactive&&s.a<=n&&n<s.b;const ist=s.tz==='JST'?`<small>${esc(fmt(abs(date,s.start,'JST'),'IST'))} IST</small>`:`<small>${esc(s.tz)}</small>`;
   return `<div class="st${now?' now':''}${interactive&&DONE[s.id]?' done':''}"><div class="t">${esc(s.start)}<small>–${esc(s.end)}</small>${ist}</div><div>
@@ -434,7 +434,7 @@ function stopsHtml(date,list,n,interactive){return list.map(s=>{const now=intera
   ${s.how?`<div class="small">${esc(s.how)}${s.cost?' · '+esc(s.cost):''}</div>`:''}${s.food?`<div class="small">Food: ${esc(s.food)}</div>`:''}
   ${interactive?`<div class="acts">${s.kind!=='work'?`<a href="${esc(maps(s))}" target="_blank" rel="noopener">Directions</a>`:''}<button data-done="${esc(s.id)}">${DONE[s.id]?'Undo':'Done'}</button></div>`:''}</div></div>`}).join('')}
 function renderDay(){const d=DAYS.find(x=>x.date===sel);if(!d){$('dayBody').innerHTML='';return}
-  const ct=CITY(d.date);$('dayBody').innerHTML=`<div class="banner">${scene(ct,ct==='okinawa'?'day':ct==='tokyo'?'night':ct==='fuji'?'dawn':'dusk')}<div class="bt"><small>${esc(CNAME[ct][0])}</small>${esc(CNAME[ct][1])}</div></div><div class="dh"><h2>${esc(d.title)}</h2><div class="mute">${esc(dlabel(d.date))} · Night: ${esc(d.night)}</div></div>${wxChip(ct,d.date)}${bkFor(d.date).map(b=>bkHtml(b)).join('')}${stopsHtml(d.date,stops.filter(s=>s.date===d.date),Date.now(),true)}${jrFor(d.date)}`;const pu=photoFor(d.date,ct);if(pu)photoURL(pu).then(u=>{const bn=document.querySelector('#dayBody .banner');if(u&&bn){const im=new Image();im.src=u;im.alt='';bn.prepend(im);bn.querySelector('svg')?.remove()}});hydrateJr()}
+  const ct=CITY(d.date);$('dayBody').innerHTML=`<div class="banner">${scene(ct,ct==='okinawa'?'day':ct==='tokyo'?'night':ct==='fuji'?'dawn':'dusk')}<div class="bt">${esc(CNAME[ct][1])}</div></div><div class="dh"><h2>${esc(d.title)}</h2><div class="mute">${esc(dlabel(d.date))} · Night: ${esc(d.night)}</div></div>${wxChip(ct,d.date)}${bkFor(d.date).map(b=>bkHtml(b)).join('')}${stopsHtml(d.date,stops.filter(s=>s.date===d.date),Date.now(),true)}${jrFor(d.date)}`;const pu=photoFor(d.date,ct);if(pu)photoURL(pu).then(u=>{const bn=document.querySelector('#dayBody .banner');if(u&&bn){const im=new Image();im.src=u;im.alt='';bn.prepend(im);bn.querySelector('svg')?.remove()}});hydrateJr()}
 function renderBk(){const l=[...BK].sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));$('bkList').innerHTML=l.length?l.map(b=>bkHtml(b,true)).join(''):'<p class="mute">No bookings yet.</p>'}
 function renderPrep(){const pd=PREP.filter(p=>p.done).length;
   $('prepTop').innerHTML=`<div class="small">${pd} of ${PREP.length} done</div><div class="bar"><i style="width:${PREP.length?pd/PREP.length*100:0}%"></i></div>`;
@@ -567,7 +567,7 @@ function lateBanner(n){const hr=+fmt(n,'JST').slice(0,2);if(!(hr>=21||hr<1))retu
 
 // ---------- journal ----------
 function jrHtml(j){return `<div class="jr"><div class="small mute">${esc(nameOf(j.author))} · ${esc(dlabel(j.date))}</div>${j.text?`<div>${esc(j.text)}</div>`:''}${j.photo_path?`<img data-jp="${esc(j.photo_path)}" alt="Journal photo">`:''}${canDel(j)?`<div class="acts"><button data-jdel="${esc(j.id)}">Delete</button></div>`:''}</div>`}
-function jrFor(date){const l=JR.filter(j=>j.date===date).sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')));return l.length?`<h3 style="margin-top:22px;font-size:18px">日記 Journal</h3>`+l.map(jrHtml).join(''):''}
+function jrFor(date){const l=JR.filter(j=>j.date===date).sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')));return l.length?`<h3 style="margin-top:22px;font-size:18px">Journal</h3>`+l.map(jrHtml).join(''):''}
 function hydrateJr(){document.querySelectorAll('img[data-jp]:not([src])').forEach(im=>photoURL(im.dataset.jp).then(u=>{if(u)im.src=u;else im.alt='Photo available when online'}))}
 function renderJournal(){if(!$('jDate').value)$('jDate').value=tripDate();
   const by={};[...JR].sort((a,b)=>b.date.localeCompare(a.date)||String(b.created_at||'').localeCompare(String(a.created_at||''))).forEach(j=>(by[j.date]=by[j.date]||[]).push(j));
@@ -600,9 +600,10 @@ function renderMoney(){const R=rate();
 
 // ---------- more hub ----------
 function renderMore(){const pd=PREP.filter(p=>p.done).length;
-  const T=[['#prep','準備','Prep checklist',pd+' of '+PREP.length+' done'],['#cards','案内','Cards & phrases','Taxi, emergency, Japanese'],['#journal','日記','Trip journal',JR.length+(JR.length===1?' entry':' entries')]];
-  if(isAdmin())T.push(['#plan','変更','Change plan','AI plan changes','adm'],['#improve','改善','Improve app','AI upgrades, ideas','adm'],['#photos','写真','Header photos',PHOTOS.length+' photos','adm']);
-  $('tiles').innerHTML=T.map(t=>`<a href="${t[0]}" class="${t[4]||''}"><b>${t[1]}</b><span>${esc(t[2])}</span><small>${esc(t[3])}</small></a>`).join('');
+  const TI={"prep": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>`, "cards": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`, "journal": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>`, "plan": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>`, "improve": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>`, "photos": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>`};
+  const T=[['#prep','prep','Prep checklist',pd+' of '+PREP.length+' done'],['#cards','cards','Cards & phrases','Taxi, emergency, Japanese'],['#journal','journal','Trip journal',JR.length+(JR.length===1?' entry':' entries')]];
+  if(isAdmin())T.push(['#plan','plan','Change plan','AI plan changes','adm'],['#improve','improve','Improve app','AI upgrades, ideas','adm'],['#photos','photos','Header photos',PHOTOS.length+' photos','adm']);
+  $('tiles').innerHTML=T.map(t=>`<a href="${t[0]}" class="${t[4]||''}"><b>${TI[t[1]]}</b><span>${esc(t[2])}</span><small>${esc(t[3])}</small></a>`).join('');
   $('who').innerHTML=ME?`Signed in as <b>${esc(ME.name||'')}</b> (${esc(ME.role)}) <button id="logout" style="margin-left:8px">Sign out</button>`:''}
 
 // ---------- cards & phrases ----------

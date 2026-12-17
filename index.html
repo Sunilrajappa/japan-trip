@@ -256,6 +256,7 @@ section[data-v]{display:none}section[data-v].on{display:block}
 <div class="conv"><label>Japanese yen ¥<input id="cvJ" inputmode="decimal" value="1000"></label><span style="padding-bottom:12px">=</span><label>Indian rupees ₹<input id="cvI" inputmode="decimal"></label></div>
 <div class="small mute" id="rateLine" style="margin-top:8px"></div>
 <div class="row"><button id="rateRefresh">Update rate</button><button id="rateSet">Set my own rate</button></div>
+<div id="rateBox" hidden style="margin-top:10px"><label>Rupees for ¥1,000 (from Scapia or your exchanger)<input id="rateIn" inputmode="decimal" placeholder="e.g. 571.8"></label><div class="row"><button id="rateSave">Save rate</button><button id="rateCancel">Cancel</button></div></div>
 </div>
 <div class="card" id="balCard"></div>
 <div class="card" id="payCard"><h3>How should I pay?</h3><p class="small mute" style="margin-top:0">Tap what you are paying for.</p>
@@ -768,7 +769,9 @@ document.addEventListener('click',async e=>{
 $('cvJ').addEventListener('input',convJ);
 $('cvI').addEventListener('input',()=>{const v=parseFloat($('cvI').value);$('cvJ').value=isFinite(v)?(v/rate().r).toFixed(0):''});
 $('rateRefresh').addEventListener('click',async()=>{const c=rate();LS.set('jt-rate',{...c,manual:false,at:0});await loadRate(true);renderMoney();if(!navigator.onLine)$('rateLine').textContent+=' · offline, using saved rate'});
-$('rateSet').addEventListener('click',()=>{const t=$('rateSet');if(t.dataset.on){const v=parseFloat($('cvI').value)/parseFloat($('cvJ').value);if(isFinite(v)&&v>0){LS.set('jt-rate',{r:v,at:Date.now(),manual:true});renderMoney()}delete t.dataset.on;t.textContent='Set my own rate'}else{t.dataset.on=1;t.textContent='Save rate from the two boxes';$('rateLine').textContent='Type an amount in both boxes as your exchange gave it, then tap Save.'}});
+$('rateSet').addEventListener('click',()=>{$('rateBox').hidden=false;$('rateIn').value=(rate().r*1000).toFixed(1);$('rateIn').focus();$('rateIn').select()});
+$('rateCancel').addEventListener('click',()=>{$('rateBox').hidden=true});
+$('rateSave').addEventListener('click',()=>{const v=parseFloat($('rateIn').value)/1000;if(!(v>0.2&&v<2)){$('rateLine').textContent='Enter the rupees for ¥1,000, for example 571.8.';return}LS.set('jt-rate',{r:v,at:Date.now(),manual:true});$('rateBox').hidden=true;$('cvJ').value='1000';renderMoney()});
 $('exForm').addEventListener('submit',e=>{e.preventDefault();const a=parseFloat($('x_amount').value);if(!(a>0)){$('exMsg').textContent='Enter an amount.';return}
   const id='x'+Date.now().toString(36);queue({t:'expenses',op:'up',key:id,row:{id,date:$('x_date').value||tripDate(),title:$('x_title').value.trim(),amount:a,currency:$('x_cur').value,paid_by:$('x_paid').value||ME.id,split:$('x_split').value,category:$('x_cat').value,method:$('x_method').value||null,created_by:ME.id}});
   $('x_title').value='';$('x_amount').value='';$('exMsg').textContent='Saved'+(navigator.onLine?'.':'. It will sync when you are online.')});

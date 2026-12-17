@@ -19,6 +19,7 @@ button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .wrap{max-width:860px;margin:0 auto;padding:0 16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
 </style>
 <style>
 main{padding-top:22px;padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}
@@ -274,7 +275,7 @@ section[data-v]{display:none}section[data-v].on{display:block}
 <label>Category<select id="x_cat"><option>Food</option><option>Transport</option><option>Stay</option><option>Tickets</option><option>Shopping</option><option>Other</option></select></label>
 <label>Paid with<select id="x_method"></select></label>
 <label>Date<input id="x_date" type="date"></label>
-</div><div class="row"><button class="pri" type="submit">Save expense</button></div><div id="exMsg" class="small"></div></form></div>
+</div><div class="row"><button class="pri" type="submit">Save expense</button><button type="button" id="x_clear">Clear</button></div><div id="exMsg" class="small"></div></form></div>
 <div class="card" id="cashCard"><h3>Cash in hand</h3><div id="cashNow"></div>
 <div class="fgrid"><label>Withdrawn ¥<input id="c_amt" inputmode="decimal" placeholder="20000"></label><label>ATM fee ₹ (optional)<input id="c_fee" inputmode="decimal"></label><label>Note<input id="c_note" placeholder="7-Eleven ATM"></label></div>
 <div class="row"><button class="pri" id="c_add">Add withdrawal</button><button id="c_fix">Set cash I have now</button></div><div id="c_msg" class="small"></div><div id="cashList"></div></div>
@@ -491,7 +492,7 @@ async function pull(){
   setSync();
 }
 function setSync(){const c=LS.get('jt-cache',null);const s=$('sync');if(!s)return;
-  s.textContent=(navigator.onLine?'Online':'Offline')+(c?' · synced '+new Date(c.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')+(OUT.length?' · '+OUT.length+' change(s) waiting':'')}
+  s.textContent=(navigator.onLine?'Online':'Offline')+(c&&c.at?' · synced '+new Date(c.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')+(OUT.length?' · '+OUT.length+' change(s) waiting':'')}
 
 
 // ---------- illustrated scenes ----------
@@ -1036,6 +1037,7 @@ $('c_fix').addEventListener('click',()=>{const t=$('c_fix');if(!t.dataset.on){t.
 
 
 // ---------- how should I pay ----------
+document.addEventListener('click',e=>{if(e.target.id!=='x_clear')return;$('x_title').value='';$('x_amount').value='';$('x_cur').value='JPY';$('x_cat').value='Food';$('x_method').value='Cash';if(ME&&$('x_paid'))$('x_paid').value=ME.id;$('x_split').selectedIndex=0;$('x_date').value=tripDate();$('exMsg').textContent='Cleared.';$('p_amt').value='';$('payTip').innerHTML='';payI=-1;document.querySelectorAll('[data-pay]').forEach(x=>x.style.outline='')});
 const PAY=[
  ['Konbini','Food','either','Card or IC is fine. Use cash for small buys if you have plenty.'],
  ['Ramen / small eatery','Food','cash','Ticket machines and small eateries are often cash only.'],
@@ -1063,7 +1065,7 @@ function payTip(i){const p=PAY[i],amt=parseFloat($('p_amt').value)||0,c=ME?cashO
   if(amt>=50000&&use==='cash')why.push('That is a lot of cash for one payment. Use the card if possible.');
   const label=use==='cash'?'Pay with cash':'Pay with '+card;
   $('payTip').innerHTML=`<div style="margin-top:10px;padding:12px;border-radius:14px;background:${use==='cash'?'#5ef2b01a':'#43e7ff1a'};border:1px solid ${use==='cash'?'#5ef2b066':'#43e7ff66'}"><b style="font-size:17px">${esc(label)}</b>${why.map(w=>`<div class="small" style="margin-top:4px">${esc(w)}</div>`).join('')}<button type="button" id="p_use" style="margin-top:10px">Use this for my expense</button></div>`;
-  $('p_use').onclick=()=>{$('x_cat').value=p[1];$('x_method').value=use==='cash'?'Cash':'Credit card';if(!$('x_title').value)$('x_title').value=p[0];if(amt&&!$('x_amount').value){$('x_amount').value=amt;$('x_cur').value='JPY'}$('x_title').scrollIntoView({behavior:'smooth',block:'center'});$('x_amount').focus()}}
+  $('p_use').onclick=()=>{$('x_cat').value=p[1];$('x_method').value=use==='cash'?'Cash':'Credit card';const t=$('x_title').value.trim();if(!t||PAY.some(q=>q[0]===t))$('x_title').value=p[0];if(amt){$('x_amount').value=amt;$('x_cur').value='JPY'}$('exMsg').textContent='Filled from your choice. Check and tap Save expense.';$('x_title').scrollIntoView({behavior:'smooth',block:'center'});$('x_amount').focus()}}
 let payI=-1;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pay]');if(!b)return;payI=+b.dataset.pay;document.querySelectorAll('[data-pay]').forEach(x=>x.style.outline=x===b?'2px solid var(--cy)':'');payTip(payI)});
 $('p_amt').addEventListener('input',()=>{if(payI>=0)payTip(payI)});

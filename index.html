@@ -874,29 +874,31 @@ setInterval(()=>{if(GEO&&!document.hidden)getPos(false)},120000);
 
 // ---------- shopping guide ----------
 const SHOPS=[
- ['Ginza: Uniqlo flagship, Itoya stationery, Muji','tokyo',35.6717,139.7650,['2026-12-27','2026-12-30'],'Clothes, stationery, department-store food halls'],
- ['Takeshita Street & Kiddy Land, Harajuku','tokyo',35.6680,139.7085,['2026-12-28'],'Kawaii fashion, Sanrio, Snoopy, character toys'],
- ['Shibuya: Pokémon Center & Nintendo (Parco), Don Quijote MEGA','tokyo',35.6622,139.6987,['2026-12-28'],'Pokémon, Nintendo, everything shop (tax-free)'],
- ['Nakamise Street, Asakusa','tokyo',35.7116,139.7966,['2026-12-29'],'Traditional souvenirs, fans, rice crackers'],
- ['Tokyo Solamachi (Skytree)','tokyo',35.7101,139.8107,['2026-12-29'],'Pokémon Center Skytree Town, Ghibli shop, sweets'],
- ['Ameyoko market, Ueno','tokyo',35.7106,139.7745,['2026-12-29'],'Cheap snacks, cosmetics, dried fruit'],
- ['Akihabara: Yodobashi Akiba, anime shops','tokyo',35.6984,139.7731,['2026-12-29'],'Electronics, anime, figures, gachapon'],
- ['Tokyo Station: Character Street & Okashi Land','tokyo',35.6812,139.7671,['2026-12-30'],'Pokémon, Ghibli, Hello Kitty shops; snack gift boxes'],
- ['Tsukiji Outer Market','tokyo',35.6654,139.7707,['2026-12-30'],'Kitchen knives, tea, food souvenirs'],
- ['Komachi Street, Kamakura','tokyo',35.3206,139.5512,['2026-12-31'],'Sweets, crafts, Ghibli shop'],
- ['Kawaguchiko station shops','fuji',35.4986,138.7686,['2027-01-01','2027-01-02'],'Fuji-shaped cookies and sweets, local crafts'],
- ['Shinsaibashi-suji & Dotonbori','osaka',34.6730,135.5014,['2027-01-03','2027-01-06'],'Pokémon Center Osaka (Daimaru), Don Quijote, Uniqlo, drugstores'],
- ['Nishiki Market, Kyoto','kyoto',35.0050,135.7648,['2027-01-04'],'Matcha, pickles, knives, food stalls'],
- ['Sannenzaka & Ninenzaka, Kyoto','kyoto',34.9965,135.7810,['2027-01-04'],'Pottery, matcha sweets, Totoro (Donguri) shop'],
- ['Higashimuki Street, Nara','nara',34.6840,135.8279,['2027-01-05'],'Deer souvenirs, Nara sweets'],
- ['Umeda: Hankyu, Grand Front, Kiddy Land','osaka',34.7036,135.4983,['2027-01-05'],'Department stores, toys, electronics'],
- ['Arashiyama main street','kyoto',35.0150,135.6780,['2027-01-06'],'Ghibli Donguri shop, bamboo crafts, sweets'],
- ['Den Den Town, Nipponbashi','osaka',34.6590,135.5065,['2027-01-06'],'Anime, figures, retro games'],
- ['Kuromon Market','osaka',34.6654,135.5066,['2027-01-07'],'Food gifts, snacks'],
- ['Kokusai-dori & Makishi market, Naha','okinawa',26.2150,127.6856,['2027-01-07','2027-01-09'],'Beni-imo tarts, chinsuko cookies, brown sugar, Don Quijote'],
- ['Tsuboya pottery street, Naha','okinawa',26.2120,127.6920,['2027-01-07'],'Okinawa pottery, shisa lion figures'],
- ['American Village, Chatan','okinawa',26.3165,127.7573,['2027-01-09'],'Fashion, Okinawa souvenirs by the sea'],
- ['Naha Airport souvenir hall','okinawa',26.2064,127.6466,['2027-01-10'],'Last-minute Okinawa sweets']];
+ ['Ginza: Uniqlo flagship, Itoya stationery, Muji','tokyo',35.6717,139.7650,['ginza','marunouchi'],'Clothes, stationery, department-store food halls'],
+ ['Shinjuku: Don Quijote Kabukicho, Bicqlo, Lumine','tokyo',35.6938,139.7034,['shinjuku','kabukicho','omoide','metropolitan'],'Everything shop (tax-free), Uniqlo + electronics, fashion'],
+ ['DiverCity Tokyo Plaza, Odaiba','tokyo',35.6250,139.7756,['odaiba','divercity','gundam'],'Gundam Base, Uniqlo, souvenirs'],
+ ['Takeshita Street & Kiddy Land, Harajuku','tokyo',35.6680,139.7085,['harajuku','takeshita','meiji jingu','omotesando'],'Kawaii fashion, Sanrio, Snoopy, character toys'],
+ ['Shibuya: Pokémon Center & Nintendo (Parco), Don Quijote MEGA','tokyo',35.6622,139.6987,['shibuya'],'Pokémon, Nintendo, everything shop (tax-free)'],
+ ['Nakamise Street, Asakusa','tokyo',35.7116,139.7966,['asakusa','senso-ji','nakamise'],'Traditional souvenirs, fans, rice crackers'],
+ ['Tokyo Solamachi (Skytree)','tokyo',35.7101,139.8107,['skytree','solamachi'],'Pokémon Center Skytree Town, Ghibli shop, sweets'],
+ ['Ameyoko market, Ueno','tokyo',35.7106,139.7745,['ameyoko','ueno'],'Cheap snacks, cosmetics, dried fruit'],
+ ['Akihabara: Yodobashi Akiba, anime shops','tokyo',35.6984,139.7731,['akihabara'],'Electronics, anime, figures, gachapon'],
+ ['Tokyo Station: Character Street & Okashi Land','tokyo',35.6812,139.7671,['tokyo station'],'Pokémon, Ghibli, Hello Kitty shops; snack gift boxes'],
+ ['Tsukiji Outer Market','tokyo',35.6654,139.7707,['tsukiji'],'Kitchen knives, tea, food souvenirs'],
+ ['Komachi Street, Kamakura','tokyo',35.3206,139.5512,['kamakura','komachi','hase'],'Sweets, crafts, Ghibli shop'],
+ ['Kawaguchiko station shops','fuji',35.4986,138.7686,['kawaguchiko','oishi','chureito','oshino','kachi kachi'],'Fuji-shaped cookies and sweets, local crafts'],
+ ['Shinsaibashi-suji & Dotonbori','osaka',34.6730,135.5014,['dotonbori','shinsaibashi','namba'],'Pokémon Center Osaka (Daimaru), Don Quijote, Uniqlo, drugstores'],
+ ['Nishiki Market, Kyoto','kyoto',35.0050,135.7648,['nishiki','pontocho','gion'],'Matcha, pickles, knives, food stalls'],
+ ['Sannenzaka & Ninenzaka, Kyoto','kyoto',34.9965,135.7810,['kiyomizu','sannenzaka','ninenzaka'],'Pottery, matcha sweets, Totoro (Donguri) shop'],
+ ['Higashimuki Street, Nara','nara',34.6840,135.8279,['nara','todai-ji','kasuga'],'Deer souvenirs, Nara sweets'],
+ ['Umeda: Hankyu, Grand Front, Kiddy Land','osaka',34.7036,135.4983,['umeda'],'Department stores, toys, electronics'],
+ ['Arashiyama main street','kyoto',35.0150,135.6780,['arashiyama','bamboo','tenryu'],'Ghibli Donguri shop, bamboo crafts, sweets'],
+ ['Den Den Town, Nipponbashi','osaka',34.6590,135.5065,['den den','nipponbashi','shinsekai'],'Anime, figures, retro games'],
+ ['Kuromon Market','osaka',34.6654,135.5066,['kuromon'],'Food gifts, snacks'],
+ ['Kokusai-dori & Makishi market, Naha','okinawa',26.2150,127.6856,['kokusai','makishi'],'Beni-imo tarts, chinsuko cookies, brown sugar, Don Quijote'],
+ ['Tsuboya pottery street, Naha','okinawa',26.2120,127.6920,['tsuboya'],'Okinawa pottery, shisa lion figures'],
+ ['American Village, Chatan','okinawa',26.3165,127.7573,['american village','chatan'],'Fashion, Okinawa souvenirs by the sea'],
+ ['Naha Airport souvenir hall','okinawa',26.2064,127.6466,['naha airport'],'Last-minute Okinawa sweets']];
 const IDEAS={Daughter:['Pokémon or Sanrio plush (Pokémon Center, Kiddy Land)','Gachapon capsule toys (¥300–500 each)','Stickers, stationery and hair clips (Loft, Daiso)','Character bento box and kids chopsticks','Sumikko Gurashi or Anpanman toys','Kids winter wear (Uniqlo, GU)'],
  Wife:['Japanese skincare: Hada Labo, Melano CC, sheet masks (drugstores, tax-free)','Sunscreen: Biore UV or Anessa','Kyoto matcha sweets or Uji tea','Handkerchiefs or furoshiki wrapping cloth','Teacups or pottery (Kyoto, Okinawa)','Ryukyu glass from Okinawa'],
  Family:['Matcha and sencha tea from Kyoto','Snack boxes: Tokyo Banana, Royce chocolate, special KitKat flavours','Beni-imo tarts and chinsuko from Okinawa','Heat packs (Hokkairo) for elders in winter','Eye drops (Rohto, Sante)'],
@@ -904,8 +906,8 @@ const IDEAS={Daughter:['Pokémon or Sanrio plush (Pokémon Center, Kiddy Land)',
  'Karthik (host)':['Bring Indian sweets or snacks from home','Treat him to the thank-you dinner'],
  'For yourself':['Uniqlo Heattech and jackets','Kitchen knife (Nishiki or Tsukiji; check in, never cabin)','Electronics: Japan is 100 V, check voltage and India warranty']};
 const SHOP_TIPS='Tax-free: spend over ¥5,000 in one shop and show your passport. Knives and liquids over 100 ml cannot go in cabin bags, and your return flight allows only 7 kg cabin.';
-function shopCard(s,showDays){return `<div class="ex"><div><b style="font-family:inherit;text-align:start">${esc(s[0])}</b><div class="small mute">${esc(s[5])}${showDays?' · '+s[4].map(dlabel).map(esc).join(', '):''}</div></div><div><a class="go" style="min-height:38px;padding:0 12px;font-size:13px;display:inline-flex;align-items:center;border-radius:10px;text-decoration:none" href="${esc(maps({lat:s[2],lng:s[3]}))}" target="_blank" rel="noopener">Go</a></div></div>`}
-function shopsFor(date){const l=SHOPS.filter(s=>s[4].includes(date));return l.length?`<h3 style="margin-top:22px;font-size:18px">Shopping nearby today</h3><div class="card" style="margin-top:6px">${l.map(s=>shopCard(s,false)).join('')}</div>`:''}
+function shopCard(s,showDays){return `<div class="ex"><div><b style="font-family:inherit;text-align:start">${esc(s[0])}</b><div class="small mute">${esc(s[5])}</div></div><div><a class="go" style="min-height:38px;padding:0 12px;font-size:13px;display:inline-flex;align-items:center;border-radius:10px;text-decoration:none" href="${esc(maps({lat:s[2],lng:s[3]}))}" target="_blank" rel="noopener">Go</a></div></div>`}
+function shopsFor(date){const ds=stops.filter(s=>s.date===date&&!['work','rest','flight','move'].includes(s.kind)),txt=ds.map(s=>(s.title+' '+(s.place||'')).toLowerCase()).join(' | ');const l=SHOPS.filter(sh=>sh[4].some(k=>txt.includes(k))||ds.some(s=>s.lat&&kmBetween(s,{lat:sh[2],lng:sh[3]})<1));return l.length?`<h3 style="margin-top:22px;font-size:18px">Shopping nearby today</h3><div class="card" style="margin-top:6px">${l.map(s=>shopCard(s,false)).join('')}</div>`:''}
 function renderShopGuide(){const box=$('shopGuide');if(!box)return;const cities=['tokyo','fuji','kyoto','nara','osaka','okinawa'];
   box.innerHTML=`<div class="card"><h3>Gift ideas</h3><p class="small mute">${esc(SHOP_TIPS)}</p>${Object.entries(IDEAS).map(([who,l])=>`<details style="margin-top:10px"><summary style="font-weight:700;cursor:pointer;min-height:36px">${esc(who)}</summary>${l.map(i=>`<div class="ex"><div class="small">${esc(i)}</div><button data-gidea="${esc(who)}|${esc(i)}" style="min-height:34px;font-size:13px">+ List</button></div>`).join('')}</details>`).join('')}</div>
   <div class="card"><h3>Where to shop</h3>${cities.map(c=>{const l=SHOPS.filter(s=>s[1]===c);return l.length?`<h3 style="margin-top:14px;font-size:16px;color:var(--cy)">${esc(CNAME[c][1])}</h3>`+l.map(s=>shopCard(s,true)).join(''):''}).join('')}</div>`}

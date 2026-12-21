@@ -20,6 +20,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .wrap{max-width:860px;margin:0 auto;padding:0 16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 [hidden]{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#ffffff10;color:inherit;text-decoration:none;font-weight:600}
 </style>
 <style>
 main{padding-top:22px;padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}
@@ -296,7 +297,7 @@ section[data-v]{display:none}section[data-v].on{display:block}
 <p class="mute small">Tap any card to show it full screen to a taxi driver or staff. Works offline.</p>
 <div id="driverCards"></div>
 <h3 style="margin-top:22px;font-size:18px">Emergency</h3><div id="emerg"></div>
-<h3 style="margin-top:22px;font-size:18px">Handy phrases</h3><div class="card" id="phrases"></div>
+<h3 style="margin-top:22px;font-size:18px">Handy phrases</h3><input id="phQ" type="search" placeholder="Search phrases (works offline): toilet, card, help…" style="width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#0006;color:inherit;padding:0 12px;margin-bottom:8px"><div class="card" id="phrases"></div>
 </section>
 
 <section data-v="journal">
@@ -374,6 +375,19 @@ section[data-v]{display:none}section[data-v].on{display:block}
 </section>
 
 
+<section data-v="offline">
+<h2>Offline kit</h2>
+<div class="card"><h3>Find my way (no internet needed)</h3><p class="small mute" style="margin-top:0">Uses GPS only. Shows straight-line distance and direction, not the route.</p>
+<div id="wayOut"></div><div class="row"><button id="wayGo" class="pri">Show direction</button><button id="wayStop" hidden>Stop</button></div><div id="wayMsg" class="small"></div></div>
+<div class="card"><h3>Translate offline</h3>
+<p class="small" style="margin-top:0">Once Japanese is downloaded (checklist below), these apps work with no internet:</p>
+<ul class="small" style="padding-left:18px;margin:6px 0"><li><b>Apple Translate</b>: speak or type, it answers by voice. Open it from your home screen (swipe down and type "Translate").</li><li><b>Google Translate camera</b>: point at a menu or sign.</li></ul>
+<div class="row"><a class="btn" href="googletranslate://">Open Google Translate app</a><a class="btn" href="#cards">Phrases &amp; show cards</a></div></div>
+<div class="card"><h3>Is this phone ready?</h3><div id="offChecks"></div>
+<button id="offPrep" class="pri" style="margin-top:10px">Get everything ready for offline</button><div id="offMsg" class="small"></div>
+<p class="small mute">Tap this on Wi-Fi before the trip and once a day in Japan. It saves the plan, documents, photos, weather and the exchange rate to this phone.</p></div>
+<div class="card"><h3>Phone setup checklist</h3><p class="small mute" style="margin-top:0">Ticks are saved on this phone only.</p><div id="offList"></div></div>
+</section>
 <section data-v="apps">
 <h2 class="pt">Useful Japan apps</h2>
 <p class="mute small">Install these before the trip (also on your Prep checklist).</p>
@@ -391,7 +405,7 @@ section[data-v]{display:none}section[data-v].on{display:block}
 <li><b>Cards &amp; phrases</b>: address cards in Japanese to show taxi drivers, emergency numbers, and phrases. Tap ▶ to hear the phrase spoken in Japanese; tap the phrase to show it full screen.</li>
 <li><b>Trip journal</b>: add a few lines and a photo each day.</li>
 <li><b>Gifts &amp; shopping</b>: who to buy for, budget, bought or not. Keep the 7 kg cabin limit in mind.</li>
-<li><b>Travel documents</b>: photos or PDFs of passports, visas, tickets and insurance, saved on the phone for offline use. Sunil sees both people's documents; Umashankar sees only his own.</li><li><b>Japan apps</b>: what to install and why.</li><li><b>Memory book</b>: journal, photos and trip stats on one page; save it as a PDF after the trip.</li>
+<li><b>Travel documents</b>: photos or PDFs of passports, visas, tickets and insurance, saved on the phone for offline use. Sunil sees both people's documents; Umashankar sees only his own.</li><li><b>Offline kit</b>: translate offline, find my way with GPS only (distance and direction to your next stop and tonight's base), an "Is this phone ready?" check, a one-tap "Get everything ready for offline", and a phone setup checklist. Phrases also have a search box.</li><li><b>Japan apps</b>: what to install and why.</li><li><b>Memory book</b>: journal, photos and trip stats on one page; save it as a PDF after the trip.</li>
 <li><b>Sunil only</b>: edit, add or delete stops and "Shift remaining stops" by ± minutes (works offline) in Days, Snap and ask, Change plan (AI), Improve app (AI upgrades and ideas), Header photos.</li>
 </ul></div>
 <div class="card"><h3>Offline</h3><p>After signing in once with internet, the app opens without internet and shows the last synced plan. Ticks, expenses, journal text and bookings made offline are saved and sync automatically when you are back online (the status line on Now shows "changes waiting"). AI features, weather, the rate update and photo uploads need internet.</p></div>
@@ -570,14 +584,14 @@ function renderPrep(){const pd=PREP.filter(p=>p.done).length;
   $('prepList').innerHTML=Object.entries(g).map(([k,v])=>`<h3>${esc(k)}</h3>`+v.map(p=>`<label class="ck${p.done?' d':''}"><input type="checkbox" data-prep="${esc(p.id)}" ${p.done?'checked':''}><span>${esc(p.text)}</span></label>`).join('')).join('');
   $('who').innerHTML=ME?`Signed in as <b>${esc(ME.name||'')}</b> (${esc(ME.role)}) <button id="logout" style="margin-left:8px">Sign out</button>`:'';
 }
-function renderAll(){lastScene='';renderScene();build();renderNow();renderBar();renderDay();renderBk();renderPrep();renderMoney();renderMore();renderCards();renderJournal();renderPhotosAdmin();renderStatus();renderReminders();renderRecap();renderBrief();renderTools();renderGifts();renderApps();renderShopGuide();renderDocs();renderPay();$('aiBk').hidden=!isAdmin();$('bkRead').hidden=!isAdmin()}
+function renderAll(){lastScene='';renderScene();build();renderNow();renderBar();renderDay();renderBk();renderPrep();renderMoney();renderMore();renderCards();renderJournal();renderPhotosAdmin();renderStatus();renderReminders();renderRecap();renderBrief();renderTools();renderGifts();renderApps();renderShopGuide();renderDocs();renderPay();renderOffline();$('aiBk').hidden=!isAdmin();$('bkRead').hidden=!isAdmin()}
 
 function route(){
   const signed=!!LS.get('jt-cache',null)&&!!ME;
   let v=(location.hash||'#now').slice(1);
-  if(!signed)v='login';else if(!['now','days','bookings','prep','plan','money','more','cards','journal','photos','improve','snap','gifts','apps','help','docs','book'].includes(v)||(['plan','photos','improve','snap'].includes(v)&&!isAdmin()))v='now';
+  if(!signed)v='login';else if(!['now','days','bookings','prep','plan','money','more','cards','journal','photos','improve','snap','gifts','apps','help','docs','book','offline'].includes(v)||(['plan','photos','improve','snap'].includes(v)&&!isAdmin()))v='now';
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
-  const tab=['prep','cards','journal','photos','improve','plan','snap','gifts','apps','help','docs','book'].includes(v)?'more':v;document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  const tab=['prep','cards','journal','photos','improve','plan','snap','gifts','apps','help','docs','book','offline'].includes(v)?'more':v;document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   $('nav').style.visibility=v==='login'?'hidden':'visible';
   if(v==='plan')loadHist();if(v==='book')renderBook();if(v==='improve')loadIdeas();scrollTo(0,0);
 }
@@ -726,9 +740,9 @@ function renderMoney(){const R=rate();try{renderMoney2()}catch(_){}
 
 // ---------- more hub ----------
 function renderMore(){const pd=PREP.filter(p=>p.done).length;
-  const TI={"prep": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>`, "cards": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`, "journal": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>`, "plan": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>`, "improve": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>`, "photos": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>`,"gifts": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/></svg>`,"apps": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>`,"help": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 1-1 1.7M12 17h0"/></svg>`,"snap": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>`,"docs": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>`,"book": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/></svg>`};
+  const TI={"prep": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>`, "cards": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`, "journal": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>`, "plan": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>`, "improve": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>`, "photos": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>`,"gifts": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/></svg>`,"apps": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>`,"help": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 1-1 1.7M12 17h0"/></svg>`,"snap": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>`,"docs": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>`,"book": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/></svg>`,"offline": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.4a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><path d="M3 3l18 18"/></svg>`};
   const T=[['#prep','prep','Prep checklist',pd+' of '+PREP.length+' done'],['#cards','cards','Cards & phrases','Taxi, emergency, Japanese'],['#journal','journal','Trip journal',JR.length+(JR.length===1?' entry':' entries')]];
-  T.push(['#gifts','gifts','Gifts & shopping guide',GF.filter(g=>g.bought).length+' of '+GF.length+' bought'],['#docs','docs','Travel documents',DOCS.length+' saved'],['#apps','apps','Japan apps','What to install'],['#book','book','Memory book','Journal, photos and stats'],['#help','help','How to use','Guide to this app']);
+  T.push(['#gifts','gifts','Gifts & shopping guide',GF.filter(g=>g.bought).length+' of '+GF.length+' bought'],['#docs','docs','Travel documents',DOCS.length+' saved'],['#offline','offline','Offline kit','Translate, find my way, ready check'],['#apps','apps','Japan apps','What to install'],['#book','book','Memory book','Journal, photos and stats'],['#help','help','How to use','Guide to this app']);
   if(isAdmin())T.push(['#snap','snap','Snap and ask','Camera + AI help','adm'],['#plan','plan','Change plan','AI plan changes','adm'],['#improve','improve','Improve app','AI upgrades, ideas','adm'],['#photos','photos','Header photos',PHOTOS.length+' photos','adm']);
   $('tiles').innerHTML=T.map(t=>`<a href="${t[0]}" class="${t[4]||''}"><b>${TI[t[1]]}</b><span>${esc(t[2])}</span><small>${esc(t[3])}</small></a>`).join('');
   $('who').innerHTML=ME?`Signed in as <b>${esc(ME.name||'')}</b> (${esc(ME.role)}) <button id="logout" style="margin-left:8px">Sign out</button>`:''}
@@ -815,6 +829,7 @@ const near=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURICompon
 function renderTools(){$('tools').innerHTML=`<div class="qt">
   <a href="https://translate.google.com/?sl=ja&tl=en&op=translate" target="_blank" rel="noopener">${qi('tr')}Translate</a>
   <a href="https://translate.google.com/?sl=ja&tl=en&op=images" target="_blank" rel="noopener">${qi('lens')}Photo translate</a>
+  <a href="#offline">${qi('pin')}Offline kit</a>
   <a href="${near('public toilet')}" target="_blank" rel="noopener">${qi('pin')}Toilet</a>
   <a href="${near('7-Eleven ATM')}" target="_blank" rel="noopener">${qi('pin')}7-Eleven ATM</a>
   <a href="${near('drugstore pharmacy')}" target="_blank" rel="noopener">${qi('pin')}Pharmacy</a>
@@ -1070,6 +1085,43 @@ let payI=-1;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pay]');if(!b)return;payI=+b.dataset.pay;document.querySelectorAll('[data-pay]').forEach(x=>x.style.outline=x===b?'2px solid var(--cy)':'');payTip(payI)});
 $('p_amt').addEventListener('input',()=>{if(payI>=0)payTip(payI)});
 $('p_card').addEventListener('change',()=>{try{localStorage.setItem('jt-mycard',$('p_card').value.trim())}catch(_){}if(payI>=0)payTip(payI)});
+
+// ---------- offline kit ----------
+const BASE={tokyo:['Home (Ojima)',35.6897,139.8355],fuji:['Kawaguchiko area',35.4983,138.7689],osaka:['Osaka (Namba) base',35.6655,135.5013],kyoto:['Osaka (Namba) base',35.6655,135.5013],nara:['Osaka (Namba) base',35.6655,135.5013],okinawa:['Naha (Kokusai-dori) area',26.2149,127.6847]};
+const OFFLIST=[['at','Apple Translate: Settings > Apps > Translate > Downloaded Languages > Japanese, and turn on On-Device Mode'],['gt','Google Translate: download Japanese for offline (tap your profile > Downloaded languages)'],['gm','Google Maps: download offline areas for Tokyo, Fuji Five Lakes, Osaka–Kyoto–Nara and Naha (walking and driving work offline; train routes need data)'],['voice','iPhone Japanese voice: Settings > Accessibility > Spoken Content > Voices > Japanese > download one'],['pass','Boarding passes and hotel confirmations saved in Wallet or as screenshots'],['ready','Tapped "Get everything ready for offline" on Wi-Fi'],['open','Opened every page of this app once after the last update']];
+function offTicks(){return LS.get('jt-offt',{})||{}}
+function bearing(a,b){const r=Math.PI/180,y=Math.sin((b.lng-a.lng)*r)*Math.cos(b.lat*r),x=Math.cos(a.lat*r)*Math.sin(b.lat*r)-Math.sin(a.lat*r)*Math.cos(b.lat*r)*Math.cos((b.lng-a.lng)*r);return (Math.atan2(y,x)/r+360)%360}
+const DIRN=g=>['north','north-east','east','south-east','south','south-west','west','north-west'][Math.round(g/45)%8];
+let WAY=null,HEAD=null;
+function wayTargets(){const n=Date.now(),nx=stops.find(s=>s.b>n&&s.lat&&!DONE[s.id]),c=BASE[CITY(tripDate())]||BASE.tokyo,t=[];
+  if(nx)t.push(['Next stop: '+(nx.place||nx.title),nx.lat,nx.lng]);t.push(c);return t}
+function renderWay(){const box=$('wayOut');if(!box)return;if(!POS){box.innerHTML='<p class="small mute">Tap Show direction. Allow location when asked.</p>';return}
+  box.innerHTML=wayTargets().map(t=>{const p={lat:t[1],lng:t[2]},km=kmBetween(POS,p),br=bearing(POS,p),rot=HEAD==null?br:br-HEAD;
+    const dist=km<1?Math.round(km*1000)+' m':km.toFixed(km<10?1:0)+' km',walk=km<3?' · about '+Math.max(1,Math.round(km*1000/75))+' min walk':'';
+    return `<div style="display:flex;gap:14px;align-items:center;margin:10px 0"><div style="width:64px;height:64px;border-radius:50%;border:2px solid var(--cy);display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" width="34" height="34" style="transform:rotate(${rot.toFixed(0)}deg);transition:transform .3s"><path d="M12 2l6 18-6-4-6 4z" fill="#43e7ff"/></svg></div><div><b>${esc(t[0])}</b><div class="small">${dist} ${DIRN(br)}${walk}</div>${HEAD==null?'<div class="small mute">Arrow: north is up.</div>':'<div class="small mute">Arrow points the way. Hold the phone flat.</div>'}</div></div>`}).join('')+`<div class="small mute">Your position at ${new Date(POS.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</div>`}
+function onHead(e){const h=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.absolute&&e.alpha!=null?360-e.alpha:null);if(h!=null){HEAD=h;renderWay()}}
+$('wayGo').addEventListener('click',async()=>{$('wayMsg').textContent='Finding you…';
+  try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'){const r=await DeviceOrientationEvent.requestPermission();if(r==='granted')addEventListener('deviceorientation',onHead)}else addEventListener('deviceorientationabsolute',onHead)}catch(_){}
+  if(!('geolocation' in navigator)){$('wayMsg').textContent='Location is not available on this phone.';return}
+  if(WAY!=null)navigator.geolocation.clearWatch(WAY);
+  WAY=navigator.geolocation.watchPosition(p=>{POS={lat:p.coords.latitude,lng:p.coords.longitude,at:Date.now()};$('wayMsg').textContent='';$('wayStop').hidden=false;renderWay()},()=>{$('wayMsg').textContent='Could not get location. Check Settings > Privacy > Location Services for Safari.'},{enableHighAccuracy:true,maximumAge:10000,timeout:20000})});
+$('wayStop').addEventListener('click',()=>{if(WAY!=null)navigator.geolocation.clearWatch(WAY);WAY=null;removeEventListener('deviceorientation',onHead);removeEventListener('deviceorientationabsolute',onHead);HEAD=null;$('wayStop').hidden=true;renderWay()});
+async function renderOffline(){if(!$('offChecks'))return;const c=LS.get('jt-cache',null),wx=LS.get('jt-wx',null),R=rate();
+  let docsOk=0;try{const ch=await caches.open('jt-docs');for(const d of DOCS){if(await ch.match(new Request(location.origin+'/__docs/'+d.path)))docsOk++}}catch(_){}
+  let voice=false;try{voice=speechSynthesis.getVoices().some(v=>/^ja/i.test(v.lang))}catch(_){}
+  const ago=t=>{if(!t)return 'never';const m=Math.round((Date.now()-t)/6e4);return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
+  const rows=[[c&&c.at,'Plan, bookings and money saved','synced '+ago(c&&c.at)],[!DOCS.length||docsOk===DOCS.length,'Travel documents saved',docsOk+' of '+DOCS.length],[wx&&wx.at,'Weather saved','updated '+ago(wx&&wx.at)],[true,'Exchange rate','₹'+(R.r*1000).toFixed(1)+' per ¥1,000'+(R.manual?' (your own)':'')],[voice,'Japanese voice on this phone',voice?'available':'not found yet: see checklist'],[!OUT.length,'Changes waiting to sync',OUT.length?OUT.length+' waiting':'none']];
+  $('offChecks').innerHTML=rows.map(r=>`<div class="ex"><div class="small">${r[0]?'✅':'⚠️'} ${esc(r[1])}</div><div class="small mute">${esc(r[2])}</div></div>`).join('');
+  const tk=offTicks();$('offList').innerHTML=OFFLIST.map(o=>`<label style="display:flex;flex-direction:row;gap:10px;align-items:flex-start;margin:8px 0;font-weight:400"><input type="checkbox" data-offt="${o[0]}" ${tk[o[0]]?'checked':''} style="width:22px;height:22px;min-height:0;flex:none;margin-top:2px"><span class="small">${esc(o[1])}</span></label>`).join('');renderWay()}
+try{speechSynthesis.addEventListener('voiceschanged',()=>renderOffline())}catch(_){}
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.offt;if(!k)return;const t=offTicks();t[k]=e.target.checked;LS.set('jt-offt',t)});
+$('offPrep').addEventListener('click',async()=>{const m=$('offMsg'),b=$('offPrep');if(!navigator.onLine){m.textContent='You are offline. Try again on Wi-Fi.';return}b.disabled=true;
+  try{m.textContent='Syncing plan…';await pull();m.textContent='Saving documents…';for(const d of DOCS)await blobURL('docs',d.path,'jt-docs');
+    m.textContent='Saving photos…';for(const p of PHOTOS)await photoURL(p.path);for(const j of JR)if(j.photo_path)await photoURL(j.photo_path);
+    m.textContent='Weather and rate…';LS.set('jt-wx',null);await loadWx();await loadRate();
+    const t=offTicks();t.ready=true;LS.set('jt-offt',t);m.textContent='Done. This phone is ready for offline.'}catch(e){m.textContent='Stopped: '+(e.message||e)+'. Try again on Wi-Fi.'}
+  b.disabled=false;renderOffline()});
+$('phQ').addEventListener('input',()=>{const q=$('phQ').value.trim().toLowerCase();document.querySelectorAll('#phrases .ph').forEach(r=>{r.hidden=!!q&&!r.textContent.toLowerCase().includes(q)})});
 
 // ---------- start ----------
 const cache=LS.get('jt-cache',null);if(cache){useData(cache);$('load').hidden=true;renderAll()}

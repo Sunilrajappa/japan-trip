@@ -1,4 +1,4 @@
-const C='jt-v21';
+const C='jt-v22';
 const SHELL=['./','index.html','config.js','manifest.json','icon-192.png','icon-512.png','supabase.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});

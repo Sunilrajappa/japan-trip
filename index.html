@@ -21,6 +21,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 [hidden]{display:none!important}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#ffffff10;color:inherit;text-decoration:none;font-weight:600}
+.trb{display:grid;gap:8px}.trb .btn{flex-direction:column;align-items:flex-start;padding:10px 14px;text-align:left}.trb .btn small{font-weight:400;font-size:12px;opacity:.75;margin-top:2px}
 </style>
 <style>
 main{padding-top:22px;padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}
@@ -379,10 +380,24 @@ section[data-v]{display:none}section[data-v].on{display:block}
 <h2>Offline kit</h2>
 <div class="card"><h3>Find my way (no internet needed)</h3><p class="small mute" style="margin-top:0">Uses GPS only. Shows straight-line distance and direction, not the route.</p>
 <div id="wayOut"></div><div class="row"><button id="wayGo" class="pri">Show direction</button><button id="wayStop" hidden>Stop</button></div><div id="wayMsg" class="small"></div></div>
-<div class="card"><h3>Translate offline</h3>
-<p class="small" style="margin-top:0">Once Japanese is downloaded (checklist below), these apps work with no internet:</p>
-<ul class="small" style="padding-left:18px;margin:6px 0"><li><b>Apple Translate</b>: speak or type, it answers by voice. Open it from your home screen (swipe down and type "Translate").</li><li><b>Google Translate camera</b>: point at a menu or sign.</li></ul>
-<div class="row"><a class="btn" href="googletranslate://">Open Google Translate app</a><a class="btn" href="#cards">Phrases &amp; show cards</a></div></div>
+<div class="card" id="trCard"><h3>Translate offline</h3>
+<p class="small" style="margin-top:0">Works with no internet once Japanese is downloaded in Apple Translate. These buttons run iPhone Shortcuts (set them up once, steps below).</p>
+<div class="trb">
+<a class="btn" href="shortcuts://run-shortcut?name=JP%20Speak">🗣️ Say it in Japanese<small>Speak English, phone says it in Japanese</small></a>
+<a class="btn" href="shortcuts://run-shortcut?name=JP%20Listen">👂 What did they say?<small>They speak Japanese, you see English</small></a>
+<a class="btn" href="shortcuts://run-shortcut?name=Open%20Translate">💬 Conversation &amp; camera<small>Opens Apple Translate: Conversation or Camera tab</small></a>
+<a class="btn" href="googletranslate://">📷 Google Translate camera<small>Point at menus and signs</small></a>
+</div>
+<p class="small mute" style="margin:8px 0 0">Photo you already took: open it in Photos, tap the Live Text icon, then Translate.</p>
+<details style="margin-top:10px"><summary class="small"><b>Set up the 3 shortcuts (5 minutes, once)</b></summary>
+<div class="small" style="margin-top:8px">
+<p><b>Before:</b> Settings &gt; General &gt; Keyboard &gt; Keyboards &gt; Add New Keyboard &gt; Japanese (Romaji). This turns on Japanese dictation. In Apple Translate, download English (UK) and Japanese, and use the same English in the shortcuts.</p>
+<p>Open the <b>Shortcuts</b> app &gt; <b>+</b> &gt; name it exactly as shown &gt; add the actions in order (search each name):</p>
+<p><b>1. JP Speak</b><br>• Dictate Text: Language English (UK), Stop Listening After Pause<br>• Translate Text: Dictated Text, from English (UK) to Japanese<br>• Speak Text: Translated Text, Language Japanese<br>• Show Result: Translated Text</p>
+<p><b>2. JP Listen</b><br>• Dictate Text: Language Japanese, Stop Listening After Pause<br>• Translate Text: Dictated Text, from Japanese to English (UK)<br>• Show Result: Translated Text<br>• (Optional) Speak Text: Translated Text, Language English</p>
+<p><b>3. Open Translate</b><br>• Open App: Translate</p>
+<p>Test each one in Airplane mode. The names must match exactly, including the capital letters and space.</p>
+</div></details></div>
 <div class="card"><h3>Is this phone ready?</h3><div id="offChecks"></div>
 <button id="offPrep" class="pri" style="margin-top:10px">Get everything ready for offline</button><div id="offMsg" class="small"></div>
 <p class="small mute">Tap this on Wi-Fi before the trip and once a day in Japan. It saves the plan, documents, photos, weather and the exchange rate to this phone.</p></div>
@@ -501,7 +516,7 @@ async function pull(){
     const [d,b,p,t,me,ex,jr,ph,inf,pp,gf,dc,bu,cl]=await Promise.all([sb.from('days').select('*').order('date'),sb.from('bookings').select('*'),sb.from('prep').select('*'),sb.from('done').select('stop_id'),sb.from('profiles').select('name,role').eq('id',uid).single(),sb.from('expenses').select('*'),sb.from('journal').select('*'),sb.from('photos').select('*'),sb.from('info').select('*'),sb.from('profiles').select('id,name,role'),sb.from('gifts').select('*'),sb.from('documents').select('*'),sb.from('budgets').select('*'),sb.from('cash_log').select('*')]);
     const e=[d,b,p,t,me].find(x=>x.error);if(e)throw e.error;const opt=x=>x.error?[]:x.data;
     const c={days:d.data,bookings:b.data.map(x=>({...x,date:x.date,endDate:x.end_date||'',endTime:x.end_time||''})),prep:p.data,done:t.data,me:{...me.data,id:uid},expenses:opt(ex),journal:opt(jr),photos:opt(ph),info:Object.fromEntries(opt(inf).map(x=>[x.key,x.value])),people:opt(pp),gifts:opt(gf),docs:opt(dc),budgets:opt(bu),cash:opt(cl),at:Date.now()};
-    LS.set('jt-cache',c);useData(c);$('load').hidden=true;renderAll();route();
+    LS.set('jt-cache',c);useData(c);$('load').hidden=true;const _y=scrollY;renderAll();route();requestAnimationFrame(()=>scrollTo(0,_y));
   }catch(_){}
   setSync();
 }
@@ -586,16 +601,16 @@ function renderPrep(){const pd=PREP.filter(p=>p.done).length;
 }
 function renderAll(){lastScene='';renderScene();build();renderNow();renderBar();renderDay();renderBk();renderPrep();renderMoney();renderMore();renderCards();renderJournal();renderPhotosAdmin();renderStatus();renderReminders();renderRecap();renderBrief();renderTools();renderGifts();renderApps();renderShopGuide();renderDocs();renderPay();renderOffline();$('aiBk').hidden=!isAdmin();$('bkRead').hidden=!isAdmin()}
 
-function route(){
+function route(toTop){
   const signed=!!LS.get('jt-cache',null)&&!!ME;
   let v=(location.hash||'#now').slice(1);
   if(!signed)v='login';else if(!['now','days','bookings','prep','plan','money','more','cards','journal','photos','improve','snap','gifts','apps','help','docs','book','offline'].includes(v)||(['plan','photos','improve','snap'].includes(v)&&!isAdmin()))v='now';
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
   const tab=['prep','cards','journal','photos','improve','plan','snap','gifts','apps','help','docs','book','offline'].includes(v)?'more':v;document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   $('nav').style.visibility=v==='login'?'hidden':'visible';
-  if(v==='plan')loadHist();if(v==='book')renderBook();if(v==='improve')loadIdeas();scrollTo(0,0);
+  if(v==='plan')loadHist();if(v==='book')renderBook();if(v==='improve')loadIdeas();if(toTop)scrollTo(0,0);
 }
-addEventListener('hashchange',route);
+addEventListener('hashchange',()=>route(true));
 
 // ---------- actions ----------
 document.addEventListener('click',async e=>{
@@ -604,7 +619,7 @@ document.addEventListener('click',async e=>{
   if(t.dataset.copy){try{await navigator.clipboard.writeText(t.dataset.copy);t.textContent='Copied'}catch(_){t.textContent=t.dataset.copy}return}
   if(t.dataset.done){const id=t.dataset.done;queue(DONE[id]?{t:'done',op:'del',key:id}:{t:'done',op:'up',key:id,row:{stop_id:id,by:ME&&ME.id,at:new Date().toISOString()}});return}
   if(t.dataset.del){if(t.dataset.sure)queue({t:'bookings',op:'del',key:t.dataset.del});else{t.dataset.sure=1;t.textContent='Tap again to delete'}return}
-  if(t.id==='logout'){try{await caches.delete('jt-docs');await caches.delete('jt-photos')}catch(_){}await sb.auth.signOut().catch(()=>{});try{localStorage.removeItem('jt-cache');localStorage.removeItem('jt-out')}catch(_){}OUT=[];ME=null;DAYS=[];location.hash='#now';route();return}
+  if(t.id==='logout'){try{await caches.delete('jt-docs');await caches.delete('jt-photos')}catch(_){}await sb.auth.signOut().catch(()=>{});try{localStorage.removeItem('jt-cache');localStorage.removeItem('jt-out')}catch(_){}OUT=[];ME=null;DAYS=[];location.hash='#now';route(true);return}
   if(t.dataset.apply!==undefined)applyProposal();
   if(t.dataset.discard!==undefined){PROPOSAL=null;$('pcOut').innerHTML='';$('pcMsg').textContent='Discarded.'}
 });
@@ -617,7 +632,7 @@ $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const m=$(
   m.textContent='Signing in…';
   const {error}=await sb.auth.signInWithPassword({email:$('lEmail').value.trim(),password:$('lPass').value});
   if(error){m.textContent='Sign-in failed: '+error.message;return}
-  m.textContent='';await pull();if(!ME)m.textContent='Signed in, but this account has no access. Ask Sunil.';location.hash='#now';route();
+  m.textContent='';await pull();if(!ME)m.textContent='Signed in, but this account has no access. Ask Sunil.';location.hash='#now';route(true);
 });
 
 // bookings form
@@ -829,6 +844,8 @@ const near=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURICompon
 function renderTools(){$('tools').innerHTML=`<div class="qt">
   <a href="https://translate.google.com/?sl=ja&tl=en&op=translate" target="_blank" rel="noopener">${qi('tr')}Translate</a>
   <a href="https://translate.google.com/?sl=ja&tl=en&op=images" target="_blank" rel="noopener">${qi('lens')}Photo translate</a>
+  <a href="shortcuts://run-shortcut?name=JP%20Speak">${qi('tr')}Say in Japanese</a>
+  <a href="shortcuts://run-shortcut?name=JP%20Listen">${qi('tr')}Hear Japanese</a>
   <a href="#offline">${qi('pin')}Offline kit</a>
   <a href="${near('public toilet')}" target="_blank" rel="noopener">${qi('pin')}Toilet</a>
   <a href="${near('7-Eleven ATM')}" target="_blank" rel="noopener">${qi('pin')}7-Eleven ATM</a>
@@ -1088,7 +1105,7 @@ $('p_card').addEventListener('change',()=>{try{localStorage.setItem('jt-mycard',
 
 // ---------- offline kit ----------
 const BASE={tokyo:['Home (Ojima)',35.6897,139.8355],fuji:['Kawaguchiko area',35.4983,138.7689],osaka:['Osaka (Namba) base',35.6655,135.5013],kyoto:['Osaka (Namba) base',35.6655,135.5013],nara:['Osaka (Namba) base',35.6655,135.5013],okinawa:['Naha (Kokusai-dori) area',26.2149,127.6847]};
-const OFFLIST=[['at','Apple Translate: Settings > Apps > Translate > Downloaded Languages > Japanese, and turn on On-Device Mode'],['gt','Google Translate: download Japanese for offline (tap your profile > Downloaded languages)'],['gm','Google Maps: download offline areas for Tokyo, Fuji Five Lakes, Osaka–Kyoto–Nara and Naha (walking and driving work offline; train routes need data)'],['voice','iPhone Japanese voice: Settings > Accessibility > Spoken Content > Voices > Japanese > download one'],['pass','Boarding passes and hotel confirmations saved in Wallet or as screenshots'],['ready','Tapped "Get everything ready for offline" on Wi-Fi'],['open','Opened every page of this app once after the last update']];
+const OFFLIST=[['at','Apple Translate: download Japanese and the same English the app is set to (UK or US), and turn on On-Device Mode'],['sc','Shortcuts JP Speak, JP Listen and Open Translate set up (see Translate offline above)'],['gt','Google Translate: download Japanese for offline (tap your profile > Downloaded languages)'],['gm','Google Maps: download offline areas for Tokyo, Fuji Five Lakes, Osaka–Kyoto–Nara and Naha (walking and driving work offline; train routes need data)'],['voice','iPhone Japanese voice: Settings > Accessibility > Spoken Content > Voices > Japanese > download one'],['pass','Boarding passes and hotel confirmations saved in Wallet or as screenshots'],['ready','Tapped "Get everything ready for offline" on Wi-Fi'],['open','Opened every page of this app once after the last update']];
 function offTicks(){return LS.get('jt-offt',{})||{}}
 function bearing(a,b){const r=Math.PI/180,y=Math.sin((b.lng-a.lng)*r)*Math.cos(b.lat*r),x=Math.cos(a.lat*r)*Math.sin(b.lat*r)-Math.sin(a.lat*r)*Math.cos(b.lat*r)*Math.cos((b.lng-a.lng)*r);return (Math.atan2(y,x)/r+360)%360}
 const DIRN=g=>['north','north-east','east','south-east','south','south-west','west','north-west'][Math.round(g/45)%8];
@@ -1130,7 +1147,10 @@ if(!sb&&!cache){$('load').textContent='Open once with internet to finish setup.'
 route();
 (async()=>{if(!sb)return;const {data}=await sb.auth.getSession();if(data.session){await pull()}else{$('load').hidden=true;route()}})();
 addEventListener('online',()=>{pull();loadWx();loadRate()});loadWx();loadRate();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+const saveScroll=()=>{try{sessionStorage.setItem('jt-scroll',JSON.stringify({h:location.hash,y:scrollY}))}catch(_){}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveScroll();else pull()});addEventListener('pagehide',saveScroll);
+let _st;addEventListener('scroll',()=>{clearTimeout(_st);_st=setTimeout(saveScroll,300)},{passive:true});
+(()=>{try{const s=JSON.parse(sessionStorage.getItem('jt-scroll')||'null');if(s&&s.h===location.hash&&s.y>0){const go=()=>scrollTo(0,s.y);requestAnimationFrame(go);setTimeout(go,300);setTimeout(go,1200)}}catch(_){}})();
 tick();renderScene();getPos(false);setInterval(()=>{tick();renderScene();if(stops.length){renderNow();renderStatus()}},30000);setInterval(()=>pull(),120000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

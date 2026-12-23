@@ -78,6 +78,7 @@ main{padding-top:22px;padding-bottom:calc(130px + env(safe-area-inset-bottom))!i
 input,select,textarea{color-scheme:dark}
 </style>
 <script>(function(){try{var t=localStorage.getItem('jt-theme')||'auto',l=t==='light'||(t==='auto'&&matchMedia('(prefers-color-scheme: light)').matches);document.documentElement.dataset.theme=l?'light':'dark'}catch(e){document.documentElement.dataset.theme='dark'}})()</script>
+<script>window.__jtErrQ=[];addEventListener('error',function(e){var m=(e.message||'error')+(e.filename?' @'+String(e.filename).split('/').pop()+':'+e.lineno:'');(window.__jtLog?window.__jtLog(m):window.__jtErrQ.push(m))});addEventListener('unhandledrejection',function(e){var m='Promise: '+((e.reason&&e.reason.message)||e.reason);(window.__jtLog?window.__jtLog(m):window.__jtErrQ.push(m))});</script>
 </head>
 <body>
 <style>
@@ -423,6 +424,7 @@ section[data-v]{display:none}section[data-v].on{display:block}
 <p class="small mute">Tap this on Wi-Fi before the trip and once a day in Japan. It saves the plan, documents, photos, weather and the exchange rate to this phone.</p></div>
 <div class="card"><h3>Phone setup checklist</h3><p class="small mute" style="margin-top:0">Ticks are saved on this phone only.</p><div id="offList"></div></div>
 </section>
+<section data-v="health"><h2 class="pt">App health</h2><div id="hlBody"></div></section>
 <section data-v="apps">
 <h2 class="pt">Useful Japan apps</h2>
 <p class="mute small">Install these before the trip (also on your Prep checklist).</p>
@@ -440,7 +442,7 @@ section[data-v]{display:none}section[data-v].on{display:block}
 <li><b>Cards &amp; phrases</b>: address cards in Japanese to show taxi drivers, emergency numbers, and phrases. Tap ▶ to hear the phrase spoken in Japanese; tap the phrase to show it full screen.</li>
 <li><b>Trip journal</b>: add a few lines and a photo each day.</li>
 <li><b>Gifts &amp; shopping</b>: who to buy for, budget, bought or not. Keep the 7 kg cabin limit in mind.</li>
-<li><b>Travel documents</b>: photos or PDFs of passports, visas, tickets and insurance, saved on the phone for offline use. Sunil sees both people's documents; Umashankar sees only his own.</li><li><b>Live tracker</b> (Now page): tap Start live tracking. It shows where you are, the next place, what time to leave and whether you will be late, overdue stops, and a today timeline (done, now, overdue, upcoming). Uses GPS only; works offline. The Now page also shows the ticket or booking for the current or next stop (with reference) and tonight's hotel, and the first clock follows where you are (Singapore on 26 Dec, then Japan). Theme: the ◐ button on the photo switches Auto (follows the phone: light by day, dark at night), Light (best in bright sun) and Dark. <b>Running late? Change today</b>: skip the next stop (both of you), or (Sunil only) push the rest of today by +N min, stay longer at the current stop, and undo. Flights, trains, booked tickets and work blocks never move; you get a warning if a stop runs into one.</li><li><b>Offline kit</b>: translate offline, find my way with GPS only (distance and direction to your next stop and tonight's base), an "Is this phone ready?" check, a one-tap "Get everything ready for offline", and a phone setup checklist. Phrases also have a search box.</li><li><b>Japan apps</b>: what to install and why.</li><li><b>Memory book</b>: journal, photos and trip stats on one page; save it as a PDF after the trip.</li>
+<li><b>Travel documents</b>: photos or PDFs of passports, visas, tickets and insurance, saved on the phone for offline use. Sunil sees both people's documents; Umashankar sees only his own.</li><li><b>Live tracker</b> (Now page): tap Start live tracking. It shows where you are, the next place, what time to leave and whether you will be late, overdue stops, and a today timeline (done, now, overdue, upcoming). Uses GPS only; works offline. The Now page also shows the ticket or booking for the current or next stop (with reference) and tonight's hotel, and the first clock follows where you are (Singapore on 26 Dec, then Japan). Theme: the ◐ button on the photo switches Auto (follows the phone: light by day, dark at night), Light (best in bright sun) and Dark. <b>Running late? Change today</b>: skip the next stop (both of you), or (Sunil only) push the rest of today by +N min, stay longer at the current stop, and undo. Flights, trains, booked tickets and work blocks never move; you get a warning if a stop runs into one.</li><li><b>App health</b> (Sunil only, in More): checks sync, offline readiness, plan problems (overlaps, wrong order, missing map positions, bookings with no stop), that every page draws, phone settings and recent errors, each with ✅ or ❌. Safe fixes are one tap; plan problems and errors can be sent to Change plan or Improve for an AI fix that you approve.</li><li><b>Offline kit</b>: translate offline, find my way with GPS only (distance and direction to your next stop and tonight's base), an "Is this phone ready?" check, a one-tap "Get everything ready for offline", and a phone setup checklist. Phrases also have a search box.</li><li><b>Japan apps</b>: what to install and why.</li><li><b>Memory book</b>: journal, photos and trip stats on one page; save it as a PDF after the trip.</li>
 <li><b>Sunil only</b>: edit, add or delete stops and "Shift remaining stops" by ± minutes (works offline) in Days, Snap and ask, Change plan (AI), Improve app (AI upgrades and ideas), Header photos.</li>
 </ul></div>
 <div class="card"><h3>Offline</h3><p>After signing in once with internet, the app opens without internet and shows the last synced plan. Ticks, expenses, journal text and bookings made offline are saved and sync automatically when you are back online (the status line on Now shows "changes waiting"). AI features, weather, the rate update and photo uploads need internet.</p></div>
@@ -512,7 +514,7 @@ let OUT=LS.get('jt-out',[]);
 function useData(c){if(!c)return;DAYS=(c.days||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));BK=c.bookings||[];PREP=c.prep||[];DONE={};(c.done||[]).forEach(x=>DONE[x.stop_id]=1);ME=c.me||ME;EXP=(c.expenses||[]).slice();GF=(c.gifts||[]).slice();DOCS=c.docs||[];BUD=(c.budgets||[]).slice();CASH=(c.cash||[]).slice();JR=(c.journal||[]).slice();PHOTOS=c.photos||[];INFO=c.info||{};PEOPLE=c.people||[];
   OUT.forEach(o=>{if(o.t==='done'){if(o.op==='del')delete DONE[o.key];else DONE[o.row.stop_id]=1}if(o.t==='prep'){const p=PREP.find(x=>x.id===o.key);if(p)p.done=o.row.done}if(o.t==='bookings'){if(o.op==='del')BK=BK.filter(b=>b.id!==o.key);else{BK=BK.filter(b=>b.id!==o.row.id);BK.push(o.row)}}if(o.t==='expenses'){EXP=EXP.filter(x=>x.id!==o.key);if(o.op!=='del')EXP.push(o.row)}if(o.t==='journal'){JR=JR.filter(x=>x.id!==o.key);if(o.op!=='del')JR.push(o.row)}if(o.t==='gifts'){GF=GF.filter(x=>x.id!==o.key);if(o.op!=='del')GF.push(o.row)}if(o.t==='days'){DAYS=DAYS.map(d=>d.date===o.key?o.row:d)}if(o.t==='budgets'){BUD=BUD.filter(x=>x.id!==o.key);if(o.op!=='del')BUD.push(o.row)}if(o.t==='cash_log'){CASH=CASH.filter(x=>x.id!==o.key);if(o.op!=='del')CASH.push(o.row)}});
   if(!sel&&DAYS.length){const td=dateIn(Date.now(),'JST');sel=(DAYS.find(d=>d.date===td)||DAYS.find(d=>d.date>td)||DAYS[0]).date}}
-function queue(o){OUT=OUT.filter(x=>!(x.t===o.t&&x.key===o.key));OUT.push(o);LS.set('jt-out',OUT);useData(LS.get('jt-cache',null));renderAll();flush()}
+function queue(o){o.at=o.at||Date.now();OUT=OUT.filter(x=>!(x.t===o.t&&x.key===o.key));OUT.push(o);LS.set('jt-out',OUT);useData(LS.get('jt-cache',null));renderAll();flush()}
 async function flush(){
   if(!sb||!navigator.onLine)return;
   while(OUT.length){const o=OUT[0];let r;
@@ -524,6 +526,7 @@ async function flush(){
       else if(o.t==='expenses'||o.t==='journal'||o.t==='gifts'||o.t==='budgets'||o.t==='cash_log')r=o.op==='del'?await sb.from(o.t).delete().eq('id',o.key):await sb.from(o.t).upsert(o.row);
     }catch(_){return}
     if(r&&r.error&&/fetch|network/i.test(r.error.message||''))return;
+    if(r&&r.error)logErr('Sync rejected ('+o.t+' '+(o.key||'')+'): '+r.error.message,'sync');
     OUT.shift();LS.set('jt-out',OUT);
   }
   setSync();
@@ -625,11 +628,11 @@ function renderAll(){lastScene='';renderScene();build();renderNow();renderBar();
 function route(toTop){
   const signed=!!LS.get('jt-cache',null)&&!!ME;
   let v=(location.hash||'#now').slice(1);
-  if(!signed)v='login';else if(!['now','days','bookings','prep','plan','money','more','cards','journal','photos','improve','snap','gifts','apps','help','docs','book','offline'].includes(v)||(['plan','photos','improve','snap'].includes(v)&&!isAdmin()))v='now';
+  if(!signed)v='login';else if(!['now','days','bookings','prep','plan','money','more','cards','journal','photos','improve','snap','gifts','apps','help','docs','book','offline','health'].includes(v)||(['plan','photos','improve','snap','health'].includes(v)&&!isAdmin()))v='now';
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
-  const tab=['prep','cards','journal','photos','improve','plan','snap','gifts','apps','help','docs','book','offline'].includes(v)?'more':v;document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  const tab=['prep','cards','journal','photos','improve','plan','snap','gifts','apps','help','docs','book','offline','health'].includes(v)?'more':v;document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   $('nav').style.visibility=v==='login'?'hidden':'visible';
-  if(v==='plan')loadHist();if(v==='book')renderBook();if(v==='improve')loadIdeas();if(toTop)scrollTo(0,0);
+  if(v==='plan')loadHist();if(v==='book')renderBook();if(v==='improve')loadIdeas();if(v==='health')renderHealth();if(toTop)scrollTo(0,0);
 }
 addEventListener('hashchange',()=>route(true));
 
@@ -776,10 +779,10 @@ function renderMoney(){const R=rate();try{renderMoney2()}catch(_){}
 
 // ---------- more hub ----------
 function renderMore(){const pd=PREP.filter(p=>p.done).length;
-  const TI={"prep": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>`, "cards": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`, "journal": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>`, "plan": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>`, "improve": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>`, "photos": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>`,"gifts": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/></svg>`,"apps": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>`,"help": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 1-1 1.7M12 17h0"/></svg>`,"snap": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>`,"docs": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>`,"book": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/></svg>`,"offline": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.4a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><path d="M3 3l18 18"/></svg>`};
+  const TI={"prep": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>`, "cards": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`, "journal": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>`, "plan": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>`, "improve": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>`, "photos": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>`,"gifts": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/></svg>`,"apps": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>`,"help": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 1-1 1.7M12 17h0"/></svg>`,"snap": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>`,"docs": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>`,"book": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/></svg>`,"offline": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.4a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><path d="M3 3l18 18"/></svg>`,"health": `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>`};
   const T=[['#prep','prep','Prep checklist',pd+' of '+PREP.length+' done'],['#cards','cards','Cards & phrases','Taxi, emergency, Japanese'],['#journal','journal','Trip journal',JR.length+(JR.length===1?' entry':' entries')]];
   T.push(['#gifts','gifts','Gifts & shopping guide',GF.filter(g=>g.bought).length+' of '+GF.length+' bought'],['#docs','docs','Travel documents',DOCS.length+' saved'],['#offline','offline','Offline kit','Translate, find my way, ready check'],['#apps','apps','Japan apps','What to install'],['#book','book','Memory book','Journal, photos and stats'],['#help','help','How to use','Guide to this app']);
-  if(isAdmin())T.push(['#snap','snap','Snap and ask','Camera + AI help','adm'],['#plan','plan','Change plan','AI plan changes','adm'],['#improve','improve','Improve app','AI upgrades, ideas','adm'],['#photos','photos','Header photos',PHOTOS.length+' photos','adm']);
+  if(isAdmin())T.push(['#snap','snap','Snap and ask','Camera + AI help','adm'],['#plan','plan','Change plan','AI plan changes','adm'],['#improve','improve','Improve app','AI upgrades, ideas','adm'],['#photos','photos','Header photos',PHOTOS.length+' photos','adm'],['#health','health','App health',(()=>{const x=LS.get('jt-health',null);return x?(x.fail?`❌ ${x.fail} problem${x.fail===1?'':'s'}`:'✅ All good'):'Self-check'})(),'adm']);
   $('tiles').innerHTML=T.map(t=>`<a href="${t[0]}" class="${t[4]||''}"><b>${TI[t[1]]}</b><span>${esc(t[2])}</span><small>${esc(t[3])}</small></a>`).join('');
   $('who').innerHTML=ME?`Signed in as <b>${esc(ME.name||'')}</b> (${esc(ME.role)}) <button id="logout" style="margin-left:8px">Sign out</button>`:''}
 
@@ -1168,12 +1171,13 @@ function isFixed(s,date){if(['flight','work'].includes(s.kind)||s.fixed)return t
 function skipped(){return LS.get('jt-skip',{})||{}}
 function shiftToday(fromId,delta,extendId){const date=todayJ(),d=DAYS.find(x=>x.date===date);if(!d)return {msg:'No plan for today.'};
   const orig=JSON.parse(JSON.stringify(d.stops||[]));const und=LS.get('jt-undo',{})||{};if(!und[date])und[date]=orig;LS.set('jt-undo',und);
-  const list=JSON.parse(JSON.stringify(orig)).sort((a,b)=>sortKey(a)-sortKey(b));let on=false,stopAt=null,moved=0,lastEnd=null,clash=[];
+  const A=s=>abs(date,s.start,s.tz),Bm=s=>{const a=A(s);let b=abs(date,s.end,s.endTz||s.tz);while(b<=a)b+=864e5;return b};
+  const list=JSON.parse(JSON.stringify(orig)).sort((a,b)=>A(a)-A(b));let on=false,stopAt=null,moved=0,lastEnd=null,clash=[];
   for(const s of list){if(extendId&&s.id===extendId){s.end=addHM(s.end,delta);lastEnd=s;on=true;continue}
     if(!on&&s.id===fromId)on=true;if(!on||DONE[s.id])continue;
     if(isFixed(s,date)){stopAt=s;break}
     s.start=addHM(s.start,delta);s.end=addHM(s.end,delta);moved++;lastEnd=s}
-  if(stopAt&&lastEnd&&sortKey({start:lastEnd.end})>sortKey(stopAt)){clash=list.filter(s=>!DONE[s.id]&&!isFixed(s,date)&&sortKey(s)<sortKey(stopAt)&&sortKey({start:s.end})>sortKey(stopAt))}
+  if(stopAt&&lastEnd&&Bm(lastEnd)>A(stopAt)){clash=list.filter(s=>!DONE[s.id]&&!isFixed(s,date)&&A(s)<A(stopAt)&&Bm(s)>A(stopAt))}
   saveDay(date,list);
   let msg=`${extendId?'Extended current stop and moved':'Moved'} ${moved} stop${moved===1?'':'s'} by ${delta} min.`;
   if(stopAt)msg+=` ${stopAt.title} at ${stopAt.start} stays fixed.`;
@@ -1254,6 +1258,79 @@ function nowBkHtml(s){const b=bkForStop(s),td=todayJ(),hotel=BK.find(x=>x.type==
 // ---------- open on Now at every fresh launch ----------
 try{if(!sessionStorage.getItem('jt-open')){sessionStorage.setItem('jt-open','1');sessionStorage.removeItem('jt-scroll');if(location.hash&&location.hash!=='#now'&&!/^#(login|reset)/.test(location.hash))history.replaceState(null,'','#now')}}catch(_){}
 
+// ---------- app health (admin only) ----------
+const errLog=()=>LS.get('jt-errs',[])||[];
+function logErr(msg,where){try{const l=errLog();l.unshift({at:Date.now(),msg:String(msg).slice(0,300),where:where||location.hash||'#'});LS.set('jt-errs',l.slice(0,40))}catch(_){}}
+window.__jtLog=logErr;
+const HLAB=ms=>{const d=new Date(ms);return d.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+function itinIssues(){const out=[],td=todayJ(),byDay={};stops.forEach(s=>(byDay[s.date]=byDay[s.date]||[]).push(s));
+  for(const d of DAYS){const raw=d.stops||[],ss=(byDay[d.date]||[]).slice().sort((a,b)=>a.a-b.a);const lbl=dlabel(d.date);
+    if(!raw.length){out.push({date:d.date,msg:`${lbl}: no stops planned`});continue}
+    ss.forEach((s,i)=>{if(!s.tz)out.push({date:d.date,msg:`${lbl}: "${s.title}" has no time zone`});
+      if(s.kind!=='flight'&&s.b<=s.a)out.push({date:d.date,msg:`${lbl}: "${s.title}" ends before it starts (${s.start}–${s.end})`});
+      if(!['move','flight','rest','work'].includes(s.kind)&&!(s.lat&&s.lng))out.push({date:d.date,msg:`${lbl}: "${s.title}" has no map position (no directions or tracking)`});
+      const n=ss[i+1];if(n&&s.kind!=='flight'&&n.kind!=='flight'&&s.b>n.a+6e4)out.push({date:d.date,msg:`${lbl}: "${s.title}" (${s.start}–${s.end}) runs into "${n.title}" at ${n.start}`+(isFixed(n,d.date)?' (fixed time)':'')})})}
+  for(const b of BK){if(!b.date||b.type==='hotel'||!['flight','train','bus'].includes(b.type))continue;const has=stops.some(s=>s.date===b.date&&bkForStop(s)===b);
+    if(!has)out.push({date:b.date,msg:`${dlabel(b.date)}: booking "${b.title}" has no matching stop in the plan`})}
+  return out}
+async function runHealth(){const C=[],c=LS.get('jt-cache',null),on=navigator.onLine;const add=(g,name,ok,info,extra)=>C.push(Object.assign({g,name,ok,info},extra||{}));
+  // data and sync
+  add('Data and sync','Signed in',!!ME,ME?`${ME.name} (${ME.role})`:'Not signed in');
+  if(on&&sb){try{const {data}=await sb.auth.getSession();add('Data and sync','Sign-in still valid',!!(data&&data.session),data&&data.session?'Valid':'Expired: sign out and in again')}catch(e){add('Data and sync','Sign-in still valid',false,String(e.message||e))}}
+  add('Data and sync','Plan loaded',DAYS.length>0,`${DAYS.length} days, ${stops.length} stops, ${BK.length} bookings`);
+  const age=c&&c.at?Date.now()-c.at:Infinity;add('Data and sync','Last sync',age<24*36e5,c&&c.at?HLAB(c.at)+(age<24*36e5?'':' (over a day ago)'):'Never',{fix:on?'sync':null});
+  const old=OUT.length?Math.min(...OUT.map(o=>o.at||Date.now())):0;add('Data and sync','Changes waiting to sync',!OUT.length||!on,OUT.length?`${OUT.length} waiting${on?' while online':' (offline: will send later)'}`:'None',{fix:OUT.length&&on?'flush':null,stuck:OUT.length>0});
+  // offline readiness
+  let docsOk=0;try{const ch=await caches.open('jt-docs');for(const d of DOCS){if(await ch.match(new Request(location.origin+'/__docs/'+d.path)))docsOk++}}catch(_){}
+  add('Offline','Travel documents saved',docsOk===DOCS.length,`${docsOk} of ${DOCS.length}`,{fix:docsOk<DOCS.length&&on?'offprep':null});
+  const wx=LS.get('jt-wx',null);add('Offline','Weather saved',!!(wx&&wx.at&&Date.now()-wx.at<24*36e5),wx&&wx.at?'Updated '+HLAB(wx.at):'Not saved',{fix:on?'wx':null});
+  const R=rate();add('Offline','Exchange rate',R.manual||!!(R.at&&Date.now()-R.at<3*864e5),`₹${(R.r*1000).toFixed(1)} per ¥1,000${R.manual?' (your own)':R.at?' · '+HLAB(R.at):''}`,{fix:!R.manual&&on?'rate':null});
+  try{const e=await navigator.storage.estimate(),pc=e.quota?e.usage/e.quota*100:0;add('Offline','Phone storage for the app',pc<80,`${(e.usage/1048576).toFixed(1)} MB used${e.quota?' of '+(e.quota/1048576).toFixed(0)+' MB':''}`)}catch(_){}
+  try{const p=navigator.storage&&navigator.storage.persisted?await navigator.storage.persisted():null;if(p!==null)add('Offline','Saved data protected from clean-up',p,p?'Protected':'Not protected: install to Home Screen',{fix:p?null:'persist'})}catch(_){}
+  // itinerary
+  const iss=itinIssues();add('Itinerary','Plan problems',!iss.length,iss.length?`${iss.length} found`:'None found',{issues:iss});
+  // pages
+  const pages=[['Now',renderNow],['Days',renderDay],['Bookings',renderBk],['Money',renderMoney],['Prep',renderPrep],['Phrases',renderCards],['Journal',renderJournal],['Gifts',renderGifts],['Documents',renderDocs],['Offline kit',renderOffline],['Live tracker',renderTracker],['How should I pay',renderPay]];
+  const bad=[];for(const [n,f] of pages){try{await f()}catch(e){bad.push(n+': '+(e.message||e));logErr(e.message||e,'render '+n)}}
+  add('Pages','All pages draw without errors',!bad.length,bad.length?bad.join(' · '):`${pages.length} pages OK`);
+  // phone
+  try{const st=(await navigator.permissions.query({name:'geolocation'})).state;add('Phone','Location permission',st!=='denied',st==='granted'?'Allowed':st==='prompt'?'Will ask when needed':'Blocked: Settings > Privacy > Location Services > Safari')}catch(_){}
+  let voice=false;try{voice=speechSynthesis.getVoices().some(v=>/^ja/i.test(v.lang))}catch(_){}add('Phone','Japanese voice',voice,voice?'Available':'Not found: Settings > Accessibility > Spoken Content > Voices > Japanese');
+  const inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;add('Phone','Installed on Home Screen',inst,inst?'Yes':'Running in Safari: Share > Add to Home Screen');
+  let ver='unknown';try{ver=(await caches.keys()).filter(k=>/^jt-v\d+/.test(k)).sort().pop()||'not cached'}catch(_){}add('Phone','App version',!!navigator.serviceWorker&&ver!=='not cached',ver+(navigator.serviceWorker&&navigator.serviceWorker.controller?' · offline engine running':' · offline engine not running yet'));
+  add('Phone','Internet',true,on?'Online':'Offline (AI and sync wait)');
+  // errors
+  const E=errLog(),recent=E.filter(e=>Date.now()-e.at<24*36e5);add('Errors','Errors in the last 24 h',!recent.length,recent.length?`${recent.length} (${E.length} kept)`:`None (${E.length} older kept)`,{errs:E.slice(0,6)});
+  const fail=C.filter(x=>!x.ok).length;LS.set('jt-health',{at:Date.now(),fail,total:C.length});return C}
+function aiText(kind,list){if(kind==='plan')return 'Please fix these problems in our plan. Keep flights, trains, airport trips and booked tickets at their times:\n'+list.map(i=>'- '+i.msg).join('\n');
+  return 'The app logged these errors. Please find the cause and fix it without changing anything else:\n'+list.map(e=>`- ${HLAB(e.at)} on ${e.where}: ${e.msg}`).join('\n')}
+async function renderHealth(run){const box=$('hlBody');if(!box||!isAdmin())return;box.innerHTML='<p class="small mute">Checking…</p>';const C=await runHealth();const fail=C.filter(x=>!x.ok).length;
+  const groups=[...new Set(C.map(x=>x.g))];
+  let h=`<div class="card"><b style="font-size:20px">${fail?`❌ ${fail} problem${fail===1?'':'s'}`:'✅ All good'}</b><div class="small mute">${C.length-fail} of ${C.length} checks passing · ${HLAB(Date.now())}</div><div class="row" style="margin-top:8px"><button id="hlRun" class="pri">Run checks again</button></div></div>`;
+  for(const g of groups){h+=`<div class="card"><h3>${esc(g)}</h3>`+C.filter(x=>x.g===g).map(x=>{let more='';
+      if(x.fix)more+=`<button data-hfix="${x.fix}" style="min-height:34px;font-size:13px">${{sync:'Sync now',flush:'Retry sync',offprep:'Save for offline',wx:'Refresh weather',rate:'Refresh rate',persist:'Protect data'}[x.fix]}</button>`;
+      if(x.stuck)more+=`<button data-hstuck="1" style="min-height:34px;font-size:13px">Show waiting changes</button>`;
+      if(x.issues&&x.issues.length){more+=`<ul class="small" style="padding-left:18px;margin:6px 0">${x.issues.slice(0,12).map(i=>`<li>${esc(i.msg)}</li>`).join('')}${x.issues.length>12?`<li>…and ${x.issues.length-12} more</li>`:''}</ul>`;
+        more+=`<button data-hai="plan" style="min-height:34px;font-size:13px">Ask AI to fix the plan</button>`}
+      if(x.errs&&x.errs.length){more+=`<ul class="small" style="padding-left:18px;margin:6px 0">${x.errs.map(e=>`<li>${esc(HLAB(e.at))} · ${esc(e.where)} · ${esc(e.msg)}</li>`).join('')}</ul><button data-hai="improve" style="min-height:34px;font-size:13px">Ask AI to fix</button><button data-hclr="1" style="min-height:34px;font-size:13px">Clear errors</button>`}
+      return `<div style="padding:8px 0;border-top:1px solid var(--line)"><div style="display:flex;gap:8px;justify-content:space-between"><span>${x.ok?'✅':'❌'} ${esc(x.name)}</span><span class="small mute" style="text-align:right">${esc(x.info||'')}</span></div>${more?`<div class="row" style="margin-top:6px;flex-wrap:wrap">${more}</div>`:''}</div>`}).join('')+'</div>'}
+  h+='<div id="hlMsg" class="small"></div><div id="hlStuck"></div><p class="small mute">Only you see this page. Safe fixes run on this phone; AI fixes open Change plan or Improve, and nothing changes until you approve it.</p>';
+  box.innerHTML=h;window.__hl=C}
+document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t||!isAdmin())return;const msg=m=>{const x=$('hlMsg');if(x)x.textContent=m};
+  if(t.id==='hlRun'){renderHealth();return}
+  if(t.dataset.hfix){const f=t.dataset.hfix;t.disabled=true;try{
+      if(f==='sync')await pull();if(f==='flush')await flush();if(f==='offprep')$('offPrep').click();if(f==='wx'){LS.set('jt-wx',null);await loadWx()}if(f==='rate')await loadRate(true);
+      if(f==='persist'){const ok=navigator.storage&&navigator.storage.persist?await navigator.storage.persist():false;msg(ok?'Data protected.':'iPhone only protects data for Home Screen apps. Install it from Share > Add to Home Screen.')}
+    }catch(er){logErr(er.message||er,'health fix '+f);msg('Fix failed: '+(er.message||er))}setTimeout(renderHealth,f==='offprep'?4000:400);return}
+  if(t.dataset.hai){const C=window.__hl||[];if(t.dataset.hai==='plan'){const it=(C.find(x=>x.issues)||{}).issues||[];location.hash='#plan';setTimeout(()=>{$('pcText').value=aiText('plan',it);$('pcText').focus()},150)}
+    else{location.hash='#improve';setTimeout(()=>{$('upReq').value=aiText('improve',errLog().slice(0,6));$('upReq').focus()},150)}return}
+  if(t.dataset.hclr){LS.set('jt-errs',[]);renderHealth();return}
+  if(t.dataset.hstuck){$('hlStuck').innerHTML='<div class="card"><h3>Waiting changes</h3>'+OUT.map((o,i)=>`<div class="ex"><div class="small">${esc(o.t)} · ${esc(o.op||'save')} · ${esc(String(o.key||(o.row&&o.row.id)||''))}${o.at?' · '+HLAB(o.at):''}</div><button data-hdrop="${i}" style="min-height:32px;font-size:12px">Discard</button></div>`).join('')+'<p class="small mute">Discard only a change that keeps failing. It will not reach the other phone.</p></div>';return}
+  if(t.dataset.hdrop){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Tap again';return}OUT.splice(+t.dataset.hdrop,1);LS.set('jt-out',OUT);setSync();renderHealth();return}
+});
+setTimeout(()=>{if(ME&&isAdmin())runHealth().then(()=>{try{renderMore()}catch(_){}}).catch(e=>logErr(e.message||e,'health'))},4000);
+
+try{(window.__jtErrQ||[]).forEach(m=>logErr(m,'startup'));window.__jtErrQ=[]}catch(_){}
 // ---------- start ----------
 const cache=LS.get('jt-cache',null);if(cache){useData(cache);$('load').hidden=true;renderAll()}
 try{if(window.supabase&&window.JT_CONFIG&&JT_CONFIG.url&&!/YOUR/.test(JT_CONFIG.url))sb=supabase.createClient(JT_CONFIG.url,JT_CONFIG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'jt-auth'}})}catch(_){}

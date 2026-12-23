@@ -512,14 +512,21 @@ const isAdmin=()=>ME&&ME.role==='admin';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(_){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
 let OUT=LS.get('jt-out',[]);
 function useData(c){if(!c)return;DAYS=(c.days||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));BK=c.bookings||[];PREP=c.prep||[];DONE={};(c.done||[]).forEach(x=>DONE[x.stop_id]=1);ME=c.me||ME;EXP=(c.expenses||[]).slice();GF=(c.gifts||[]).slice();DOCS=c.docs||[];BUD=(c.budgets||[]).slice();CASH=(c.cash||[]).slice();JR=(c.journal||[]).slice();PHOTOS=c.photos||[];INFO=c.info||{};PEOPLE=c.people||[];
-  OUT.forEach(o=>{if(o.t==='done'){if(o.op==='del')delete DONE[o.key];else DONE[o.row.stop_id]=1}if(o.t==='prep'){const p=PREP.find(x=>x.id===o.key);if(p)p.done=o.row.done}if(o.t==='bookings'){if(o.op==='del')BK=BK.filter(b=>b.id!==o.key);else{BK=BK.filter(b=>b.id!==o.row.id);BK.push(o.row)}}if(o.t==='expenses'){EXP=EXP.filter(x=>x.id!==o.key);if(o.op!=='del')EXP.push(o.row)}if(o.t==='journal'){JR=JR.filter(x=>x.id!==o.key);if(o.op!=='del')JR.push(o.row)}if(o.t==='gifts'){GF=GF.filter(x=>x.id!==o.key);if(o.op!=='del')GF.push(o.row)}if(o.t==='days'){DAYS=DAYS.map(d=>d.date===o.key?o.row:d)}if(o.t==='budgets'){BUD=BUD.filter(x=>x.id!==o.key);if(o.op!=='del')BUD.push(o.row)}if(o.t==='cash_log'){CASH=CASH.filter(x=>x.id!==o.key);if(o.op!=='del')CASH.push(o.row)}});
+  OUT.forEach(o=>{if(o.t==='done'){if(o.op==='del')delete DONE[o.key];else DONE[o.row.stop_id]=1}if(o.t==='prep'){if(o.op==='del')PREP=PREP.filter(x=>x.id!==o.key);else{const p=PREP.find(x=>x.id===o.key);if(p)p.done=o.row.done}}if(o.t==='bookings'){if(o.op==='del')BK=BK.filter(b=>b.id!==o.key);else{BK=BK.filter(b=>b.id!==o.row.id);BK.push(o.row)}}if(o.t==='expenses'){EXP=EXP.filter(x=>x.id!==o.key);if(o.op!=='del')EXP.push(o.row)}if(o.t==='journal'){JR=JR.filter(x=>x.id!==o.key);if(o.op!=='del')JR.push(o.row)}if(o.t==='gifts'){GF=GF.filter(x=>x.id!==o.key);if(o.op!=='del')GF.push(o.row)}if(o.t==='days'){DAYS=DAYS.map(d=>d.date===o.key?o.row:d)}if(o.t==='budgets'){BUD=BUD.filter(x=>x.id!==o.key);if(o.op!=='del')BUD.push(o.row)}if(o.t==='cash_log'){CASH=CASH.filter(x=>x.id!==o.key);if(o.op!=='del')CASH.push(o.row)}});
   if(!sel&&DAYS.length){const td=dateIn(Date.now(),'JST');sel=(DAYS.find(d=>d.date===td)||DAYS.find(d=>d.date>td)||DAYS[0]).date}}
 function queue(o){o.at=o.at||Date.now();OUT=OUT.filter(x=>!(x.t===o.t&&x.key===o.key));OUT.push(o);LS.set('jt-out',OUT);useData(LS.get('jt-cache',null));renderAll();flush()}
+function applyToCache(o){try{const c=LS.get('jt-cache',null);if(!c)return;const K={expenses:'expenses',journal:'journal',gifts:'gifts',budgets:'budgets',cash_log:'cash',bookings:'bookings'};
+  if(o.t==='done'){c.done=(c.done||[]).filter(x=>x.stop_id!==(o.op==='del'?o.key:o.row.stop_id));if(o.op!=='del')c.done.push(o.row)}
+  else if(o.t==='prep'){if(o.op==='del')c.prep=(c.prep||[]).filter(x=>x.id!==o.key);else{const p=(c.prep||[]).find(x=>x.id===o.key);if(p)p.done=o.row.done}}
+  else if(o.t==='days'){c.days=(c.days||[]).map(d=>d.date===o.key?{...d,...o.row}:d)}
+  else if(K[o.t]){const k=K[o.t],id=o.op==='del'?o.key:(o.row&&o.row.id)||o.key;c[k]=(c[k]||[]).filter(x=>x.id!==id);if(o.op!=='del')c[k].push(o.row)}
+  LS.set('jt-cache',c)}catch(e){logErr('cache update: '+(e.message||e),'sync')}}
 async function flush(){
   if(!sb||!navigator.onLine)return;
   while(OUT.length){const o=OUT[0];let r;
     try{
       if(o.t==='done')r=o.op==='del'?await sb.from('done').delete().eq('stop_id',o.key):await sb.from('done').upsert(o.row);
+      else if(o.t==='prep'&&o.op==='del')r=await sb.from('prep').delete().eq('id',o.key);
       else if(o.t==='prep')r=await sb.from('prep').update({done:o.row.done,updated_at:new Date().toISOString()}).eq('id',o.key);
       else if(o.t==='bookings')r=o.op==='del'?await sb.from('bookings').delete().eq('id',o.key):await sb.from('bookings').upsert(o.row);
       else if(o.t==='days')r=await sb.from('days').upsert(o.row);
@@ -527,6 +534,7 @@ async function flush(){
     }catch(_){return}
     if(r&&r.error&&/fetch|network/i.test(r.error.message||''))return;
     if(r&&r.error)logErr('Sync rejected ('+o.t+' '+(o.key||'')+'): '+r.error.message,'sync');
+    else applyToCache(o);
     OUT.shift();LS.set('jt-out',OUT);
   }
   setSync();
@@ -617,10 +625,18 @@ function stopsHtml(date,list,n,interactive){return list.map(s=>{const now=intera
 function renderDay(){const d=DAYS.find(x=>x.date===sel);if(!d){$('dayBody').innerHTML='';return}
   const ct=CITY(d.date);$('dayBody').innerHTML=`<div class="banner">${scene(ct,ct==='okinawa'?'day':ct==='tokyo'?'night':ct==='fuji'?'dawn':'dusk')}<div class="bt">${esc(CNAME[ct][1])}</div></div><div class="dh"><h2>${esc(d.title)}</h2><div class="mute">${esc(dlabel(d.date))} · Night: ${esc(d.night)}</div></div>${wxChip(ct,d.date)}${bkFor(d.date).map(b=>bkHtml(b)).join('')}${stopsHtml(d.date,stops.filter(s=>s.date===d.date),Date.now(),true)}${isAdmin()?`<div class="row"><button data-addstop="${esc(d.date)}">+ Add stop</button><input id="shiftMin" inputmode="numeric" placeholder="± min" style="width:84px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:inherit;padding:0 10px"><button data-shift="${esc(d.date)}">Shift remaining stops</button></div>`:''}${shopsFor(d.date)}${jrFor(d.date)}`;const pu=photoFor(d.date,ct);if(pu)photoURL(pu).then(u=>{const bn=document.querySelector('#dayBody .banner');if(u&&bn){const im=new Image();im.src=u;im.alt='';bn.prepend(im);bn.querySelector('svg')?.remove()}});hydrateJr()}
 function renderBk(){const l=[...BK].sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));$('bkList').innerHTML=l.length?l.map(b=>bkHtml(b,true)).join(''):'<p class="mute">No bookings yet.</p>'}
-function renderPrep(){const pd=PREP.filter(p=>p.done).length;
-  $('prepTop').innerHTML=`<div class="small">${pd} of ${PREP.length} done</div><div class="bar"><i style="width:${PREP.length?pd/PREP.length*100:0}%"></i></div>`;
-  const g={};[...PREP].sort((a,b)=>a.ord-b.ord).forEach(p=>(g[p.grp]=g[p.grp]||[]).push(p));
-  $('prepList').innerHTML=Object.entries(g).map(([k,v])=>`<h3>${esc(k)}</h3>`+v.map(p=>`<label class="ck${p.done?' d':''}"><input type="checkbox" data-prep="${esc(p.id)}" ${p.done?'checked':''}><span>${esc(p.text)}</span></label>`).join('')).join('');
+const MON={Dec:12,Jan:1};
+function prepStale(p){const t=p.text||'',m=t.match(/^(.+?)\s+(?:timed\s+)?ticket\b.*?(\d{1,2})\s+(Dec|Jan)\b/i);if(!m)return false;
+  const y=m[3].toLowerCase()==='dec'?2026:2027,date=`${y}-${String(MON[m[3][0].toUpperCase()+m[3].slice(1).toLowerCase()]).padStart(2,'0')}-${m[2].padStart(2,'0')}`;
+  const day=DAYS.find(d=>d.date===date);if(!day||!(day.stops||[]).length)return false;
+  const w=(m[1].split(/\s+/).find(x=>x.length>=4)||m[1]).toLowerCase();
+  const inPlan=(day.stops||[]).some(s=>((s.title||'')+' '+(s.place||'')+' '+(s.how||'')).toLowerCase().includes(w));
+  const booked=BK.some(b=>(b.title||'').toLowerCase().includes(w));return !inPlan&&!booked}
+function renderPrep(){const ACT=PREP.filter(p=>!prepStale(p)),OLD=PREP.filter(p=>prepStale(p)),pd=ACT.filter(p=>p.done).length;
+  $('prepTop').innerHTML=`<div class="small">${pd} of ${ACT.length} done</div><div class="bar"><i style="width:${ACT.length?pd/ACT.length*100:0}%"></i></div>`;
+  const g={};[...ACT].sort((a,b)=>a.ord-b.ord).forEach(p=>(g[p.grp]=g[p.grp]||[]).push(p));
+  $('prepList').innerHTML=Object.entries(g).map(([k,v])=>`<h3>${esc(k)}</h3>`+v.map(p=>`<label class="ck${p.done?' d':''}"><input type="checkbox" data-prep="${esc(p.id)}" ${p.done?'checked':''}><span>${esc(p.text)}</span></label>`).join('')).join('')+
+    (OLD.length?`<details class="card" style="margin-top:14px"><summary class="small"><b>Not in the plan anymore (${OLD.length})</b></summary><p class="small mute">These tickets are for places removed from the plan, so they are hidden from the checklist.</p>${OLD.map(p=>`<div class="ex"><div class="small" style="text-decoration:line-through">${esc(p.text)}</div>${isAdmin()?`<button data-prepdel="${esc(p.id)}" style="min-height:32px;font-size:12px">Remove</button>`:''}</div>`).join('')}</details>`:'');
   $('who').innerHTML=ME?`Signed in as <b>${esc(ME.name||'')}</b> (${esc(ME.role)}) <button id="logout" style="margin-left:8px">Sign out</button>`:'';
 }
 function renderAll(){lastScene='';renderScene();build();renderNow();renderBar();renderDay();renderBk();renderPrep();renderMoney();renderMore();renderCards();renderJournal();renderPhotosAdmin();renderStatus();renderReminders();renderRecap();renderBrief();renderTools();renderGifts();renderApps();renderShopGuide();renderDocs();renderPay();renderOffline();renderTracker();$('aiBk').hidden=!isAdmin();$('bkRead').hidden=!isAdmin()}
@@ -648,6 +664,7 @@ document.addEventListener('click',async e=>{
   if(t.dataset.discard!==undefined){PROPOSAL=null;$('pcOut').innerHTML='';$('pcMsg').textContent='Discarded.'}
 });
 document.addEventListener('change',e=>{const c=e.target;if(c.dataset&&c.dataset.prep)queue({t:'prep',op:'up',key:c.dataset.prep,row:{done:c.checked}})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-prepdel]');if(!b||!isAdmin())return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again';return}queue({t:'prep',op:'del',key:b.dataset.prepdel})});
 
 // login
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('lMsg');

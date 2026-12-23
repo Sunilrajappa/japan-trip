@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#070a18;--ink:#eef2ff;--mute:#9aa4c7;--line:rgba(160,180,255,.16);--card:rgba(255,255,255,.06);--red:#ff4d3a;--redk:#ff7a63;--ind:#7cc4ff;--ok:#5ef2b0;--cy:#43e7ff;--glass:rgba(16,22,48,.62)}
+:root{color-scheme:dark;--bg:#070a18;--ink:#eef2ff;--mute:#9aa4c7;--line:rgba(160,180,255,.16);--card:rgba(255,255,255,.06);--red:#ff4d3a;--redk:#ff7a63;--ind:#7cc4ff;--ok:#5ef2b0;--cy:#43e7ff;--field:#0006;--track:#ffffff14;--glass:rgba(16,22,48,.62)}
 
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#1b2a6b55,transparent),radial-gradient(900px 500px at -10% 40%,#ff4d3a22,transparent),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
@@ -22,7 +22,25 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 [hidden]{display:none!important}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#ffffff10;color:inherit;text-decoration:none;font-weight:600}
 .trb{display:grid;gap:8px}.trb .btn{flex-direction:column;align-items:flex-start;padding:10px 14px;text-align:left}.trb .btn small{font-weight:400;font-size:12px;opacity:.75;margin-top:2px}
-.trk-row{padding:10px 12px;border-radius:12px;background:#ffffff0a;margin:8px 0;border-left:4px solid var(--line)}.trk-row.good{border-left-color:#5ef2b0}.trk-row.warn{border-left-color:#ffd166}.trk-row.bad{border-left-color:#ff4d3a}.trk-row .row{margin-top:6px}
+.trk-row{padding:10px 12px;border-radius:12px;background:#ffffff0a;margin:8px 0;border-left:4px solid var(--line)}.trk-row.good{border-left-color:var(--ok)}.trk-row.warn{border-left-color:#ffd166}.trk-row.bad{border-left-color:#ff4d3a}.trk-row .row{margin-top:6px}
+
+/* ---- light theme (bright sun) ---- */
+:root[data-theme=light]{color-scheme:light;--bg:#eef1f8;--ink:#0b1230;--mute:#46507a;--line:rgba(20,35,90,.18);--card:rgba(255,255,255,.92);--glass:rgba(255,255,255,.94);--red:#d4361f;--redk:#b3301b;--ind:#1d5fd1;--ok:#0a7a52;--cy:#006fa6;--field:#fff;--track:#0b123014}
+[data-theme=light] body{background:radial-gradient(1200px 600px at 80% -10%,#c9d6ff66,transparent),var(--bg);background-attachment:fixed}
+[data-theme=light] input,[data-theme=light] select,[data-theme=light] textarea{color-scheme:light;background:#fff;color:var(--ink)}
+[data-theme=light] header{--cy:#43e7ff;--ok:#5ef2b0;--glass:rgba(10,14,32,.55);--line:rgba(255,255,255,.28);--ink:#fff;--mute:#dfe5ff;color:#fff}
+[data-theme=light] .hero{color:var(--ink);box-shadow:0 0 0 1px #006fa622 inset,0 10px 30px #0b123022}
+[data-theme=light] .stats b{color:var(--ink)}
+[data-theme=light] .btn,[data-theme=light] .pill{background:#0b12300d!important}
+[data-theme=light] .trk-row{background:#0b12300a}
+[data-theme=light] .prog,[data-theme=light] .bar{background:#0b123014!important}
+[data-theme=light] .tabbar{box-shadow:0 6px 24px #0b123030}
+[data-theme=light] .tabbar a{color:var(--mute)}
+[data-theme=light] .card,[data-theme=light] .next,[data-theme=light] .bk,[data-theme=light] .st{box-shadow:0 2px 10px #0b12300f}
+[data-theme=light] .go.ghost{color:var(--ink)!important}
+.thm{align-self:stretch;min-height:44px;padding:0 12px;border-radius:14px;background:rgba(10,14,32,.55);color:#fff;border:1px solid rgba(255,255,255,.28);font-size:13px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.nbk{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.nbk a{color:var(--cy)}
 </style>
 <style>
 main{padding-top:22px;padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}
@@ -59,6 +77,7 @@ main{padding-top:22px;padding-bottom:calc(130px + env(safe-area-inset-bottom))!i
 .pri{background:linear-gradient(135deg,#ff4d3a,#ff7a3a)!important;border:0!important;color:#fff!important}
 input,select,textarea{color-scheme:dark}
 </style>
+<script>(function(){try{var t=localStorage.getItem('jt-theme')||'auto',l=t==='light'||(t==='auto'&&matchMedia('(prefers-color-scheme: light)').matches);document.documentElement.dataset.theme=l?'light':'dark'}catch(e){document.documentElement.dataset.theme='dark'}})()</script>
 </head>
 <body>
 <style>
@@ -83,7 +102,7 @@ header h1{font-size:clamp(32px,7vw,48px);font-weight:900;text-shadow:0 2px 18px 
 </style>
 <header id="top"><div id="scene" aria-hidden="true"></div><div class="tw" id="flakes" aria-hidden="true"></div>
 <div class="wrap hd"><div><div class="city" id="city">Japan</div><h1>Japan trip</h1><div id="sub">25 Dec – 11 Jan · Tokyo · Fuji · Osaka · Kyoto · Nara · Okinawa</div></div>
-<div class="clocks"><div><small>Japan</small><span id="cj">--:--</span></div><div><small>India</small><span id="ci">--:--</span></div></div></div></header>
+<div class="clocks"><div><small id="cjL">Japan</small><span id="cj">--:--</span></div><div><small>India</small><span id="ci">--:--</span></div><button class="thm" id="thmBtn" type="button" aria-label="Theme: tap to switch">◐ Auto</button></div></div></header>
 <nav id="nav" class="tabbar"><a href="#now"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Now</a><a href="#days"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Days</a><a href="#bookings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/><path d="M14 7v12"/></svg>Bookings</a><a href="#money"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v0M18 15v0"/></svg>Money</a><a href="#more"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>More</a></nav>
 
 <style>
@@ -220,13 +239,13 @@ section[data-v]{display:none}section[data-v].on{display:block}
 .card h3{font-size:18px;margin-bottom:6px}
 .conv{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:end}
 .conv label,.fgrid label{display:flex;flex-direction:column;font-size:13px;font-weight:700;gap:4px;color:var(--mute)}
-.conv input,.fgrid input,.fgrid select,.card textarea{min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:#0006;color:var(--ink);font:700 20px "Chakra Petch",monospace}
+.conv input,.fgrid input,.fgrid select,.card textarea{min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--field);color:var(--ink);font:700 20px "Chakra Petch",monospace}
 .fgrid input,.fgrid select{font:16px "Zen Kaku Gothic New",sans-serif}
 .card textarea{width:100%;min-height:90px;padding:10px;font:16px "Zen Kaku Gothic New",sans-serif}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
-.big{font:700 34px/1.1 "Chakra Petch",monospace;color:#fff;margin:6px 0}
+.big{font:700 34px/1.1 "Chakra Petch",monospace;color:var(--ink);margin:6px 0}
 .who2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
-.who2 div{background:#ffffff0a;border:1px solid var(--line);border-radius:12px;padding:10px}
+.who2 div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
 .who2 b{display:block;font:700 20px "Chakra Petch",monospace}
 .cb{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0;font-size:14px}
 .cb span.b{height:10px;border-radius:9px;background:linear-gradient(90deg,#43e7ff,#ff4d3a)}
@@ -299,7 +318,7 @@ section[data-v]{display:none}section[data-v].on{display:block}
 <p class="mute small">Tap any card to show it full screen to a taxi driver or staff. Works offline.</p>
 <div id="driverCards"></div>
 <h3 style="margin-top:22px;font-size:18px">Emergency</h3><div id="emerg"></div>
-<h3 style="margin-top:22px;font-size:18px">Handy phrases</h3><input id="phQ" type="search" placeholder="Search phrases (works offline): toilet, card, help…" style="width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#0006;color:inherit;padding:0 12px;margin-bottom:8px"><div class="card" id="phrases"></div>
+<h3 style="margin-top:22px;font-size:18px">Handy phrases</h3><input id="phQ" type="search" placeholder="Search phrases (works offline): toilet, card, help…" style="width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:inherit;padding:0 12px;margin-bottom:8px"><div class="card" id="phrases"></div>
 </section>
 
 <section data-v="journal">
@@ -328,7 +347,7 @@ section[data-v]{display:none}section[data-v].on{display:block}
 <div class="row"><button class="pri" id="upGo">Build preview</button></div><div id="upMsg" class="small" style="margin-top:8px"></div><div id="upOut"></div></div>
 <div class="card"><h3>Roll back</h3><p class="mute small">Restore an earlier version if an upgrade broke something.</p><div class="row"><button id="bkLoad">Show backups</button></div><div id="bkups"></div></div>
 <div class="card"><h3>Ideas &amp; issues</h3>
-<div class="row" style="margin-top:0"><input id="idText" placeholder="New idea or bug" style="flex:1;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:#0006"><button class="pri" id="idAdd">Add</button></div>
+<div class="row" style="margin-top:0"><input id="idText" placeholder="New idea or bug" style="flex:1;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--field)"><button class="pri" id="idAdd">Add</button></div>
 <div id="idList"></div></div>
 </section>
 
@@ -421,7 +440,7 @@ section[data-v]{display:none}section[data-v].on{display:block}
 <li><b>Cards &amp; phrases</b>: address cards in Japanese to show taxi drivers, emergency numbers, and phrases. Tap ▶ to hear the phrase spoken in Japanese; tap the phrase to show it full screen.</li>
 <li><b>Trip journal</b>: add a few lines and a photo each day.</li>
 <li><b>Gifts &amp; shopping</b>: who to buy for, budget, bought or not. Keep the 7 kg cabin limit in mind.</li>
-<li><b>Travel documents</b>: photos or PDFs of passports, visas, tickets and insurance, saved on the phone for offline use. Sunil sees both people's documents; Umashankar sees only his own.</li><li><b>Live tracker</b> (Now page): tap Start live tracking. It shows where you are, the next place, what time to leave and whether you will be late, overdue stops, and a today timeline (done, now, overdue, upcoming). Uses GPS only; works offline. <b>Running late? Change today</b>: skip the next stop (both of you), or (Sunil only) push the rest of today by +N min, stay longer at the current stop, and undo. Flights, trains, booked tickets and work blocks never move; you get a warning if a stop runs into one.</li><li><b>Offline kit</b>: translate offline, find my way with GPS only (distance and direction to your next stop and tonight's base), an "Is this phone ready?" check, a one-tap "Get everything ready for offline", and a phone setup checklist. Phrases also have a search box.</li><li><b>Japan apps</b>: what to install and why.</li><li><b>Memory book</b>: journal, photos and trip stats on one page; save it as a PDF after the trip.</li>
+<li><b>Travel documents</b>: photos or PDFs of passports, visas, tickets and insurance, saved on the phone for offline use. Sunil sees both people's documents; Umashankar sees only his own.</li><li><b>Live tracker</b> (Now page): tap Start live tracking. It shows where you are, the next place, what time to leave and whether you will be late, overdue stops, and a today timeline (done, now, overdue, upcoming). Uses GPS only; works offline. The Now page also shows the ticket or booking for the current or next stop (with reference) and tonight's hotel, and the first clock follows where you are (Singapore on 26 Dec, then Japan). Theme: the ◐ button on the photo switches Auto (follows the phone: light by day, dark at night), Light (best in bright sun) and Dark. <b>Running late? Change today</b>: skip the next stop (both of you), or (Sunil only) push the rest of today by +N min, stay longer at the current stop, and undo. Flights, trains, booked tickets and work blocks never move; you get a warning if a stop runs into one.</li><li><b>Offline kit</b>: translate offline, find my way with GPS only (distance and direction to your next stop and tonight's base), an "Is this phone ready?" check, a one-tap "Get everything ready for offline", and a phone setup checklist. Phrases also have a search box.</li><li><b>Japan apps</b>: what to install and why.</li><li><b>Memory book</b>: journal, photos and trip stats on one page; save it as a PDF after the trip.</li>
 <li><b>Sunil only</b>: edit, add or delete stops and "Shift remaining stops" by ± minutes (works offline) in Days, Snap and ask, Change plan (AI), Improve app (AI upgrades and ideas), Header photos.</li>
 </ul></div>
 <div class="card"><h3>Offline</h3><p>After signing in once with internet, the app opens without internet and shows the last synced plan. Ticks, expenses, journal text and bookings made offline are saved and sync automatically when you are back online (the status line on Now shows "changes waiting"). AI features, weather, the rate update and photo uploads need internet.</p></div>
@@ -437,7 +456,7 @@ section[data-v]{display:none}section[data-v].on{display:block}
 .ed .full{grid-column:1/-1}
 .rem li{margin:6px 0}
 .doc{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
-.doc .th{width:64px;height:64px;border-radius:10px;background:#0006;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;font-size:12px;font-weight:700;color:var(--cy)}
+.doc .th{width:64px;height:64px;border-radius:10px;background:var(--field);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;font-size:12px;font-weight:700;color:var(--cy)}
 .doc .th img{width:100%;height:100%;object-fit:cover}
 #docView{position:fixed;inset:0;z-index:60;background:#000;display:none;flex-direction:column}
 #docView.on{display:flex}#docView img{flex:1;min-height:0;object-fit:contain;width:100%}
@@ -558,7 +577,8 @@ async function callFn(name,body){const {data,error}=await sb.functions.invoke(na
   if(data&&data.error)throw new Error(data.error);return data}
 // ---------- rendering ----------
 function build(){stops=[];DAYS.forEach(d=>(d.stops||[]).forEach(s=>{const a=abs(d.date,s.start,s.tz);let b=abs(d.date,s.end,s.endTz||s.tz);while(b<=a)b+=864e5;stops.push({...s,date:d.date,a,b})}));stops.sort((x,y)=>x.a-y.a)}
-function tick(){const n=Date.now();$('cj').textContent=fmt(n,'JST');$('ci').textContent=fmt(n,'IST')}
+const TZN={JST:'Japan',SGT:'Singapore',ICT:'Bangkok'};function localTz(){const n=Date.now(),s=stops.find(x=>x.a<=n&&n<x.b&&x.kind!=='flight')||stops.find(x=>x.a>n&&x.kind!=='flight');return s&&TZN[s.tz]?s.tz:'JST'}
+function tick(){const n=Date.now(),tz=localTz();$('cj').textContent=fmt(n,tz);if($('cjL').textContent!==TZN[tz])$('cjL').textContent=TZN[tz];$('ci').textContent=fmt(n,'IST')}
 function bkFor(date){return BK.filter(b=>b.date===date||(b.type==='hotel'&&b.endDate&&b.date<date&&date<=b.endDate))}
 function canEdit(b){return isAdmin()||(ME&&b.added_by&&b.added_by===ME.id)}
 function bkHtml(b,del){
@@ -575,9 +595,9 @@ function renderNow(){
     h=`<div class="lab">Trip starts in</div><h2>${esc(dur(stops[0].a-n))}</h2><div class="pl">${esc(stops[0].title)} · ${esc(dlabel(stops[0].date))} ${esc(stops[0].start)} IST</div><div class="meta">Prep done: ${pd} of ${PREP.length}</div><div class="row"><a class="go" href="#prep">Open checklist</a></div>`}
   else if(cur){h=`<div class="lab">Now · until ${esc(fmt(cur.b,cur.endTz||cur.tz))} ${esc(cur.endTz||cur.tz)}</div><h2>${esc(cur.title)}</h2><div class="pl">${esc(cur.place)}</div>
     ${cur.how?`<div class="meta">${esc(cur.how)}${cur.cost?' · '+esc(cur.cost):''}</div>`:''}${cur.food?`<div class="meta">Food: ${esc(cur.food)}</div>`:''}
-    <div class="row"><a class="go" href="${esc(maps(cur))}" target="_blank" rel="noopener">Go: directions</a><button class="go ghost" data-done="${esc(cur.id)}">${DONE[cur.id]?'Undo done':'Mark done'}</button></div><div class="prog" title="Time used"><i style="width:${Math.min(100,(n-cur.a)/(cur.b-cur.a)*100).toFixed(1)}%"></i></div>`}
+    <div class="row"><a class="go" href="${esc(maps(cur))}" target="_blank" rel="noopener">Go: directions</a><button class="go ghost" data-done="${esc(cur.id)}">${DONE[cur.id]?'Undo done':'Mark done'}</button></div>${nowBkHtml(cur.kind==='flight'||bkForStop(cur)?cur:nx[0])}<div class="prog" title="Time used"><i style="width:${Math.min(100,(n-cur.a)/(cur.b-cur.a)*100).toFixed(1)}%"></i></div>`}
   else if(n>stops[stops.length-1].b){h='<div class="lab">Trip complete</div><h2>Welcome home</h2>'}
-  else{const f=nx[0]||stops.find(s=>s.a>n);h=`<div class="lab">Free time · next in ${esc(dur(f.a-n))}</div><h2>${esc(f.title)}</h2><div class="pl">${esc(f.place)} · ${esc(f.start)} ${esc(f.tz)}</div>${f.how?`<div class="meta">${esc(f.how)}</div>`:''}<div class="row"><a class="go" href="${esc(maps(f))}" target="_blank" rel="noopener">Go: directions</a></div>`}
+  else{const f=nx[0]||stops.find(s=>s.a>n);h=`<div class="lab">Free time · next in ${esc(dur(f.a-n))}</div><h2>${esc(f.title)}</h2><div class="pl">${esc(f.place)} · ${esc(f.start)} ${esc(f.tz)}</div>${f.how?`<div class="meta">${esc(f.how)}</div>`:''}<div class="row"><a class="go" href="${esc(maps(f))}" target="_blank" rel="noopener">Go: directions</a></div>${nowBkHtml(f)}`}
   const first=stops[0].a,last=stops[stops.length-1].b,dayNo=Math.max(0,Math.min(DAYS.length,Math.floor((n-abs(DAYS[0].date,'00:00','IST'))/864e5)+1)),doneN=stops.filter(s=>DONE[s.id]).length;
   h+=`<div class="stats"><div><b>${n<first?0:dayNo}/${DAYS.length}</b><span>Trip day</span></div><div><b>${doneN}/${stops.length}</b><span>Stops done</span></div><div><b>${Math.round(Math.max(0,Math.min(1,(n-first)/(last-first)))*100)}%</b><span>Journey</span></div></div>`;
   $('hero').innerHTML=h+'<div class="sync" id="sync"></div>';setSync();
@@ -592,7 +612,7 @@ function stopsHtml(date,list,n,interactive){return list.map(s=>{const now=intera
   ${s.how?`<div class="small">${esc(s.how)}${s.cost?' · '+esc(s.cost):''}</div>`:''}${s.food?`<div class="small">Food: ${esc(s.food)}</div>`:''}
   ${interactive?`<div class="acts">${s.kind!=='work'?`<a href="${esc(maps(s))}" target="_blank" rel="noopener">Directions</a><button data-near="${esc(s.id)}">Nearby</button>`:''}<button data-done="${esc(s.id)}">${DONE[s.id]?'Undo':'Done'}</button>${isAdmin()?`<button data-edit="${esc(date)}|${esc(s.id)}">Edit</button>`:''}</div><div class="qt" data-nearbox="${esc(s.id)}" hidden></div>`:''}</div></div>`}).join('')}
 function renderDay(){const d=DAYS.find(x=>x.date===sel);if(!d){$('dayBody').innerHTML='';return}
-  const ct=CITY(d.date);$('dayBody').innerHTML=`<div class="banner">${scene(ct,ct==='okinawa'?'day':ct==='tokyo'?'night':ct==='fuji'?'dawn':'dusk')}<div class="bt">${esc(CNAME[ct][1])}</div></div><div class="dh"><h2>${esc(d.title)}</h2><div class="mute">${esc(dlabel(d.date))} · Night: ${esc(d.night)}</div></div>${wxChip(ct,d.date)}${bkFor(d.date).map(b=>bkHtml(b)).join('')}${stopsHtml(d.date,stops.filter(s=>s.date===d.date),Date.now(),true)}${isAdmin()?`<div class="row"><button data-addstop="${esc(d.date)}">+ Add stop</button><input id="shiftMin" inputmode="numeric" placeholder="± min" style="width:84px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:#0006;color:inherit;padding:0 10px"><button data-shift="${esc(d.date)}">Shift remaining stops</button></div>`:''}${shopsFor(d.date)}${jrFor(d.date)}`;const pu=photoFor(d.date,ct);if(pu)photoURL(pu).then(u=>{const bn=document.querySelector('#dayBody .banner');if(u&&bn){const im=new Image();im.src=u;im.alt='';bn.prepend(im);bn.querySelector('svg')?.remove()}});hydrateJr()}
+  const ct=CITY(d.date);$('dayBody').innerHTML=`<div class="banner">${scene(ct,ct==='okinawa'?'day':ct==='tokyo'?'night':ct==='fuji'?'dawn':'dusk')}<div class="bt">${esc(CNAME[ct][1])}</div></div><div class="dh"><h2>${esc(d.title)}</h2><div class="mute">${esc(dlabel(d.date))} · Night: ${esc(d.night)}</div></div>${wxChip(ct,d.date)}${bkFor(d.date).map(b=>bkHtml(b)).join('')}${stopsHtml(d.date,stops.filter(s=>s.date===d.date),Date.now(),true)}${isAdmin()?`<div class="row"><button data-addstop="${esc(d.date)}">+ Add stop</button><input id="shiftMin" inputmode="numeric" placeholder="± min" style="width:84px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:inherit;padding:0 10px"><button data-shift="${esc(d.date)}">Shift remaining stops</button></div>`:''}${shopsFor(d.date)}${jrFor(d.date)}`;const pu=photoFor(d.date,ct);if(pu)photoURL(pu).then(u=>{const bn=document.querySelector('#dayBody .banner');if(u&&bn){const im=new Image();im.src=u;im.alt='';bn.prepend(im);bn.querySelector('svg')?.remove()}});hydrateJr()}
 function renderBk(){const l=[...BK].sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));$('bkList').innerHTML=l.length?l.map(b=>bkHtml(b,true)).join(''):'<p class="mute">No bookings yet.</p>'}
 function renderPrep(){const pd=PREP.filter(p=>p.done).length;
   $('prepTop').innerHTML=`<div class="small">${pd} of ${PREP.length} done</div><div class="bar"><i style="width:${PREP.length?pd/PREP.length*100:0}%"></i></div>`;
@@ -874,7 +894,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
   if(t.dataset.say!==undefined){say(t.dataset.say);return}
   if(t.dataset.show!==undefined){const s=SHOWS[+t.dataset.show];if(s)SAY_NOW=s[0]}
   if(t.dataset.gdel){if(t.dataset.sure)queue({t:'gifts',op:'del',key:t.dataset.gdel});else{t.dataset.sure=1;t.textContent='Tap again'}return}
-  if(t.dataset.gp){const g=GF.find(x=>x.id===t.dataset.gp);const box=document.createElement('input');box.inputMode='decimal';box.placeholder='¥ paid';box.style.cssText='width:90px;min-height:34px;border-radius:10px;border:1px solid var(--line);background:#0006;color:inherit;padding:0 8px';t.replaceWith(box);box.focus();box.addEventListener('change',()=>{const v=parseFloat(box.value);if(g&&v>0)queue({t:'gifts',op:'up',key:g.id,row:{...g,paid_jpy:v}})});return}
+  if(t.dataset.gp){const g=GF.find(x=>x.id===t.dataset.gp);const box=document.createElement('input');box.inputMode='decimal';box.placeholder='¥ paid';box.style.cssText='width:90px;min-height:34px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:inherit;padding:0 8px';t.replaceWith(box);box.focus();box.addEventListener('change',()=>{const v=parseFloat(box.value);if(g&&v>0)queue({t:'gifts',op:'up',key:g.id,row:{...g,paid_jpy:v}})});return}
 });
 document.addEventListener('change',e=>{const c=e.target;if(c.dataset&&c.dataset.gb){const g=GF.find(x=>x.id===c.dataset.gb);if(g)queue({t:'gifts',op:'up',key:g.id,row:{...g,bought:c.checked}})}});
 $('gForm').addEventListener('submit',e=>{e.preventDefault();const it=$('g_item').value.trim();if(!it)return;const id='g'+Date.now().toString(36);
@@ -915,7 +935,7 @@ function renderStatus(){const el=$('status');if(!el)return;const n=Date.now(),td
     else{cls='ok';title='On schedule';sub=`Next: ${nx.title} at ${nx.start} (in ${dur(nx.a-n)}).`}}
   let pos='';if(target&&target.lat){if(POS){const d=kmBetween(POS,target);pos=d<0.4?`<div class="small">📍 You're at ${esc(target.place)}</div>`:`<div class="small">📍 ${d.toFixed(1)} km from ${esc(target.place)} · <a href="${esc(maps(target))}" target="_blank" rel="noopener" style="color:var(--cy)">Directions</a></div>`}
     else pos=`<div class="row" style="margin-top:8px"><button data-geo>Use my location</button></div>`}
-  const col=cls==='bad'?'#ff4d3a':cls==='good'?'#5ef2b0':'#43e7ff';
+  const col=cls==='bad'?'#ff4d3a':cls==='good'?'var(--ok)':'#43e7ff';
   el.innerHTML=`<div class="card" style="border-color:${col}88;box-shadow:0 0 18px ${col}33 inset"><div style="font:700 22px/1.2 'Chakra Petch',monospace;color:${col}">${esc(title)}</div>${sub?`<div class="small" style="margin-top:4px">${esc(sub)}</div>`:''}${pos}
   ${cls==='bad'&&target&&!near?`<div class="row"><button data-done="${esc(target.id)}">Mark done / skip</button></div>`:''}</div>`}
 document.addEventListener('click',e=>{if(e.target.closest('button[data-geo]'))getPos(true)});
@@ -1047,19 +1067,19 @@ function cashOf(uid){const inn=CASH.filter(c=>c.user_id===uid).reduce((s,c)=>s+N
   const out=EXP.filter(e=>e.method==='Cash'&&e.paid_by===uid).reduce((s,e)=>s+toJ(e),0);return inn-out}
 function renderMoney2(){if(!ME)return;const R=rate(),ppl=PEOPLE.length?PEOPLE:[ME];
   const cur=$('x_method').value;$('x_method').innerHTML=methods().map(m=>`<option>${esc(m)}</option>`).join('');if(cur)$('x_method').value=cur;
-  $('cashNow').innerHTML=`<div class="who2">${ppl.map(p=>{const c=cashOf(p.id),has=CASH.some(x=>x.user_id===p.id)||EXP.some(e=>e.method==='Cash'&&e.paid_by===p.id);if(!has)return `<div><span class="small mute">${esc(p.name)}</span><b>—</b><span class="small mute">no cash logged yet</span></div>`;return `<div><span class="small mute">${esc(p.name)}</span><b style="color:${c<5000?'#ff7a63':'#fff'}">${yen(c)}</b><span class="small mute">${inr(c*R.r)}${c<5000?' · running low':''}</span></div>`}).join('')}</div>`;
+  $('cashNow').innerHTML=`<div class="who2">${ppl.map(p=>{const c=cashOf(p.id),has=CASH.some(x=>x.user_id===p.id)||EXP.some(e=>e.method==='Cash'&&e.paid_by===p.id);if(!has)return `<div><span class="small mute">${esc(p.name)}</span><b>—</b><span class="small mute">no cash logged yet</span></div>`;return `<div><span class="small mute">${esc(p.name)}</span><b style="color:${c<5000?'var(--redk)':'var(--ink)'}">${yen(c)}</b><span class="small mute">${inr(c*R.r)}${c<5000?' · running low':''}</span></div>`}).join('')}</div>`;
   const mine=[...CASH].sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.created_at||b.id).localeCompare(String(a.created_at||a.id))).slice(0,8);
   $('cashList').innerHTML=mine.length?mine.map(c=>`<div class="ex"><div class="small">${esc(nameOf(c.user_id))} · ${esc(dlabel(c.date))} · ${c.kind==='adjust'?'Adjusted':'Withdrew'}${c.note?' · '+esc(c.note):''}${c.fee_inr?' · fee '+inr(c.fee_inr):''}</div><div><b>${c.amount_jpy<0?'−':''}${yen(Math.abs(c.amount_jpy))}</b>${(isAdmin()||c.user_id===ME.id)?` <button data-cdel="${esc(c.id)}" style="min-height:32px;font-size:12px">✕</button>`:''}</div></div>`).join(''):'<p class="small mute">No withdrawals yet. Add the cash you start with as a withdrawal.</p>';
   const spentCat={};CATS.forEach(k=>spentCat[k]=0);EXP.forEach(e=>{const k=CATS.includes(e.category)?e.category:'Other';spentCat[k]+=shareOf(e,ME.id)});
   const bud=k=>{const b=BUD.find(x=>x.user_id===ME.id&&x.category===k);return b?Number(b.amount_jpy):BUD_DEFAULT[k]};
   let tb=0,ts=0;$('budBars').innerHTML=CATS.map(k=>{const b=bud(k),s=spentCat[k],pc=b?Math.min(100,s/b*100):0;tb+=b;ts+=s;
-    return `<div class="cb" style="grid-template-columns:84px minmax(0,1fr) auto"><span>${esc(k)}</span><span style="height:10px;border-radius:9px;background:#ffffff14;overflow:hidden"><i style="display:block;height:100%;width:${pc.toFixed(1)}%;background:${s>b?'#ff4d3a':'linear-gradient(90deg,#43e7ff,#5ef2b0)'}"></i></span><span class="small">${yen(s)} / <button data-bud="${esc(k)}" style="all:unset;cursor:pointer;color:var(--cy);font-weight:700;text-decoration:underline">${yen(b)}</button></span></div>`}).join('')+
-    `<div class="small" style="margin-top:8px">Total: <b>${yen(ts)}</b> of ${yen(tb)} (${inr(ts*R.r)} of ${inr(tb*R.r)})${ts>tb?' · <span style="color:#ff7a63">over budget</span>':''}</div>`;
+    return `<div class="cb" style="grid-template-columns:84px minmax(0,1fr) auto"><span>${esc(k)}</span><span style="height:10px;border-radius:9px;background:var(--track);overflow:hidden"><i style="display:block;height:100%;width:${pc.toFixed(1)}%;background:${s>b?'#ff4d3a':'linear-gradient(90deg,#43e7ff,#5ef2b0)'}"></i></span><span class="small">${yen(s)} / <button data-bud="${esc(k)}" style="all:unset;cursor:pointer;color:var(--cy);font-weight:700;text-decoration:underline">${yen(b)}</button></span></div>`}).join('')+
+    `<div class="small" style="margin-top:8px">Total: <b>${yen(ts)}</b> of ${yen(tb)} (${inr(ts*R.r)} of ${inr(tb*R.r)})${ts>tb?' · <span style="color:var(--redk)">over budget</span>':''}</div>`;
   const byM={};EXP.forEach(e=>{const m=methLabel(e)||'Not set';byM[m]=(byM[m]||0)+toJ(e)});const mx=Math.max(1,...Object.values(byM));
   $('methBars').innerHTML=Object.keys(byM).length?Object.entries(byM).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="cb"><span>${esc(k)}</span><span class="b" style="width:${(v/mx*100).toFixed(1)}%"></span><b class="small">${yen(v)}</b></div>`).join(''):'<p class="mute small">No expenses yet.</p>'}
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!ME)return;
   if(t.dataset.cdel){if(t.dataset.sure)queue({t:'cash_log',op:'del',key:t.dataset.cdel});else{t.dataset.sure=1;t.textContent='Tap again'}return}
-  if(t.dataset.bud){const k=t.dataset.bud,box=document.createElement('input');box.inputMode='numeric';box.value=String(Math.round((BUD.find(x=>x.user_id===ME.id&&x.category===k)||{}).amount_jpy||BUD_DEFAULT[k]));box.style.cssText='width:90px;min-height:34px;border-radius:10px;border:1px solid var(--line);background:#0006;color:inherit;padding:0 8px';t.replaceWith(box);box.focus();box.select();
+  if(t.dataset.bud){const k=t.dataset.bud,box=document.createElement('input');box.inputMode='numeric';box.value=String(Math.round((BUD.find(x=>x.user_id===ME.id&&x.category===k)||{}).amount_jpy||BUD_DEFAULT[k]));box.style.cssText='width:90px;min-height:34px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:inherit;padding:0 8px';t.replaceWith(box);box.focus();box.select();
     box.addEventListener('change',()=>{const v=parseFloat(box.value);if(v>=0){const old=BUD.find(x=>x.user_id===ME.id&&x.category===k),id=old?old.id:'bu'+ME.id.slice(0,8)+k;queue({t:'budgets',op:'up',key:id,row:{id,user_id:ME.id,category:k,amount_jpy:v,updated_at:new Date().toISOString()}})}});return}
 });
 $('c_add').addEventListener('click',()=>{const a=parseFloat($('c_amt').value);if(!(a>0)){$('c_msg').textContent='Enter the yen amount.';return}const id='c'+Date.now().toString(36);
@@ -1161,7 +1181,7 @@ function shiftToday(fromId,delta,extendId){const date=todayJ(),d=DAYS.find(x=>x.
   return {msg,clash}}
 function lateHtml(nx,at,lateBy){const date=todayJ(),und=(LS.get('jt-undo',{})||{})[date];const adm=isAdmin();
   const sug=Math.max(5,Math.ceil(Math.max(0,lateBy)/5)*5);
-  let h=`<details class="trk-row" id="lateBox" ${lateBy>5?'open':''}><summary><b>Running late? Change today</b>${lateBy>5?` <span class="small" style="color:#ff7a63">about ${lateBy} min behind</span>`:''}</summary><div style="margin-top:8px">`;
+  let h=`<details class="trk-row" id="lateBox" ${lateBy>5?'open':''}><summary><b>Running late? Change today</b>${lateBy>5?` <span class="small" style="color:var(--redk)">about ${lateBy} min behind</span>`:''}</summary><div style="margin-top:8px">`;
   if(nx)h+=`<div class="row"><button data-skip="${esc(nx.id)}">Skip ${esc(nx.title)}</button></div>`;
   if(adm){if(nx)h+=`<div class="small" style="margin-top:8px">Push rest of today:</div><div class="row">${[...new Set([sug,15,30,60])].sort((a,b)=>a-b).map(m=>`<button data-push="${m}" data-from="${esc(nx.id)}"${m===sug&&lateBy>5?' class="pri"':''}>+${m} min</button>`).join('')}</div>`;
     if(at&&!isFixed(at,date))h+=`<div class="small" style="margin-top:8px">Stay longer at ${esc(at.title)}:</div><div class="row">${[15,30,60].map(m=>`<button data-stay="${m}" data-at="${esc(at.id)}">+${m} min</button>`).join('')}</div>`;
@@ -1204,7 +1224,7 @@ function renderTracker(){const box=$('trkBody');if(!box)return;$('trkBtn').textC
   }else{h+='<p class="small mute">Tap Start live tracking. Uses GPS only, works without internet.</p>';const nx2=ds.find(s=>!DONE[s.id]&&s.a>n),cur=ds.find(s=>s.a<=n&&n<s.b&&!DONE[s.id]);h+=lateHtml(nx2,cur&&!['move','flight'].includes(cur.kind)?cur:null,cur&&n>cur.b?Math.round((n-cur.b)/6e4):0)}
   // timeline
   h+='<div style="margin-top:10px"><b class="small">Today</b>'+ds.map(s=>{let tag,col;
-    if(DONE[s.id]){tag=skipped()[s.id]?'Skipped':'Done';col=skipped()[s.id]?'var(--mute)':'#5ef2b0'}else if(n>=s.b){tag=s.kind==='move'||s.kind==='flight'?'Past':'Overdue '+dur(n-s.b);col=s.kind==='move'||s.kind==='flight'?'var(--mute)':'#ff7a63'}
+    if(DONE[s.id]){tag=skipped()[s.id]?'Skipped':'Done';col=skipped()[s.id]?'var(--mute)':'var(--ok)'}else if(n>=s.b){tag=s.kind==='move'||s.kind==='flight'?'Past':'Overdue '+dur(n-s.b);col=s.kind==='move'||s.kind==='flight'?'var(--mute)':'var(--redk)'}
     else if(n>=s.a){tag='Now · '+dur(s.b-n)+' left';col='var(--cy)'}else{tag='In '+dur(s.a-n);col='var(--mute)'}
     return `<div class="ex"><div class="small">${esc(s.start)} ${esc(s.title)}</div><div class="small" style="color:${col};white-space:nowrap">${esc(tag)}</div></div>`}).join('')+'</div>';
   box.innerHTML=h}
@@ -1215,6 +1235,24 @@ $('trkBtn').addEventListener('click',()=>{if(trkOn()){navigator.geolocation.clea
   TRKT=setInterval(renderTracker,30000);try{sessionStorage.setItem('jt-trk','1')}catch(_){};renderTracker()});
 document.addEventListener('click',e=>{if(e.target.closest('[data-done]'))setTimeout(renderTracker,50)});
 try{if(sessionStorage.getItem('jt-trk'))setTimeout(()=>$('trkBtn').click(),500)}catch(_){}
+
+
+// ---------- theme ----------
+const THM=['auto','light','dark'],THL={auto:'◐ Auto',light:'☀︎ Light',dark:'☾ Dark'};
+function applyTheme(){let t='auto';try{t=localStorage.getItem('jt-theme')||'auto'}catch(_){}const l=t==='light'||(t==='auto'&&matchMedia('(prefers-color-scheme: light)').matches);document.documentElement.dataset.theme=l?'light':'dark';$('thmBtn').textContent=THL[t];const m=document.querySelector('meta[name=theme-color]');if(m)m.content=l?'#eef1f8':'#070a18'}
+$('thmBtn').addEventListener('click',()=>{let t='auto';try{t=localStorage.getItem('jt-theme')||'auto'}catch(_){}t=THM[(THM.indexOf(t)+1)%3];try{localStorage.setItem('jt-theme',t)}catch(_){}applyTheme()});
+try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',applyTheme)}catch(_){}
+applyTheme();
+// ---------- booking for a stop ----------
+function bkForStop(s){if(!s)return null;const cand=BK.filter(b=>b.date===s.date||(b.endDate&&b.date<=s.date&&s.date<=b.endDate));
+  const codes=((s.title||'')+' '+(s.how||'')).match(/\b[A-Z0-9]{2}\d{3,4}\b/g)||[];
+  return cand.find(b=>b.type!=='hotel'&&codes.some(c=>(b.title||'').includes(c)))||cand.find(b=>b.type!=='hotel'&&b.time&&b.time===s.start)||(s.kind==='flight'?cand.find(b=>b.type==='flight'):null)||null}
+function nowBkHtml(s){const b=bkForStop(s),td=todayJ(),hotel=BK.find(x=>x.type==='hotel'&&x.date<=td&&(x.endDate?td<x.endDate:x.date===td));let h='';
+  if(b)h+=`<div class="nbk">🎫 <b>${esc(b.title)}</b>${b.time?' · '+esc(b.time):''}${b.ref?` · Ref <b>${esc(b.ref)}</b>`:''}${b.place?`<div class="small mute">${esc(b.place)}</div>`:''}<div class="small"><a href="#bookings">Open in Bookings</a> · <a href="#docs">Travel documents</a></div></div>`;
+  if(hotel)h+=`<div class="nbk">🏨 Tonight: <b>${esc(hotel.title)}</b>${hotel.ref?` · Ref ${esc(hotel.ref)}`:''}${hotel.place?`<div class="small mute">${esc(hotel.place)}</div>`:''}</div>`;
+  return h}
+// ---------- open on Now at every fresh launch ----------
+try{if(!sessionStorage.getItem('jt-open')){sessionStorage.setItem('jt-open','1');sessionStorage.removeItem('jt-scroll');if(location.hash&&location.hash!=='#now'&&!/^#(login|reset)/.test(location.hash))history.replaceState(null,'','#now')}}catch(_){}
 
 // ---------- start ----------
 const cache=LS.get('jt-cache',null);if(cache){useData(cache);$('load').hidden=true;renderAll()}

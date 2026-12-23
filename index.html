@@ -22,6 +22,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 [hidden]{display:none!important}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#ffffff10;color:inherit;text-decoration:none;font-weight:600}
 .trb{display:grid;gap:8px}.trb .btn{flex-direction:column;align-items:flex-start;padding:10px 14px;text-align:left}.trb .btn small{font-weight:400;font-size:12px;opacity:.75;margin-top:2px}
+.trk-row{padding:10px 12px;border-radius:12px;background:#ffffff0a;margin:8px 0;border-left:4px solid var(--line)}.trk-row.good{border-left-color:#5ef2b0}.trk-row.warn{border-left-color:#ffd166}.trk-row.bad{border-left-color:#ff4d3a}.trk-row .row{margin-top:6px}
 </style>
 <style>
 main{padding-top:22px;padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}
@@ -112,7 +113,7 @@ section[data-v]{display:none}section[data-v].on{display:block}
 
 <section data-v="now">
 <div class="hero" id="hero"></div>
-<div id="status"></div><div id="reminders"></div><div id="recap"></div><div id="brief"></div><div id="tools"></div>
+<div id="status"></div><div class="card" id="trkCard"><h3>Live tracker</h3><div id="trkBody"></div><div class="row"><button id="trkBtn" class="pri">Start live tracking</button></div><div id="trkMsg" class="small"></div></div><div id="reminders"></div><div id="recap"></div><div id="brief"></div><div id="tools"></div>
 <div id="nexts"></div>
 <div id="todayBk"></div>
 </section>
@@ -420,7 +421,7 @@ section[data-v]{display:none}section[data-v].on{display:block}
 <li><b>Cards &amp; phrases</b>: address cards in Japanese to show taxi drivers, emergency numbers, and phrases. Tap ▶ to hear the phrase spoken in Japanese; tap the phrase to show it full screen.</li>
 <li><b>Trip journal</b>: add a few lines and a photo each day.</li>
 <li><b>Gifts &amp; shopping</b>: who to buy for, budget, bought or not. Keep the 7 kg cabin limit in mind.</li>
-<li><b>Travel documents</b>: photos or PDFs of passports, visas, tickets and insurance, saved on the phone for offline use. Sunil sees both people's documents; Umashankar sees only his own.</li><li><b>Offline kit</b>: translate offline, find my way with GPS only (distance and direction to your next stop and tonight's base), an "Is this phone ready?" check, a one-tap "Get everything ready for offline", and a phone setup checklist. Phrases also have a search box.</li><li><b>Japan apps</b>: what to install and why.</li><li><b>Memory book</b>: journal, photos and trip stats on one page; save it as a PDF after the trip.</li>
+<li><b>Travel documents</b>: photos or PDFs of passports, visas, tickets and insurance, saved on the phone for offline use. Sunil sees both people's documents; Umashankar sees only his own.</li><li><b>Live tracker</b> (Now page): tap Start live tracking. It shows where you are, the next place, what time to leave and whether you will be late, overdue stops, and a today timeline (done, now, overdue, upcoming). Uses GPS only; works offline. <b>Running late? Change today</b>: skip the next stop (both of you), or (Sunil only) push the rest of today by +N min, stay longer at the current stop, and undo. Flights, trains, booked tickets and work blocks never move; you get a warning if a stop runs into one.</li><li><b>Offline kit</b>: translate offline, find my way with GPS only (distance and direction to your next stop and tonight's base), an "Is this phone ready?" check, a one-tap "Get everything ready for offline", and a phone setup checklist. Phrases also have a search box.</li><li><b>Japan apps</b>: what to install and why.</li><li><b>Memory book</b>: journal, photos and trip stats on one page; save it as a PDF after the trip.</li>
 <li><b>Sunil only</b>: edit, add or delete stops and "Shift remaining stops" by ± minutes (works offline) in Days, Snap and ask, Change plan (AI), Improve app (AI upgrades and ideas), Header photos.</li>
 </ul></div>
 <div class="card"><h3>Offline</h3><p>After signing in once with internet, the app opens without internet and shows the last synced plan. Ticks, expenses, journal text and bookings made offline are saved and sync automatically when you are back online (the status line on Now shows "changes waiting"). AI features, weather, the rate update and photo uploads need internet.</p></div>
@@ -599,7 +600,7 @@ function renderPrep(){const pd=PREP.filter(p=>p.done).length;
   $('prepList').innerHTML=Object.entries(g).map(([k,v])=>`<h3>${esc(k)}</h3>`+v.map(p=>`<label class="ck${p.done?' d':''}"><input type="checkbox" data-prep="${esc(p.id)}" ${p.done?'checked':''}><span>${esc(p.text)}</span></label>`).join('')).join('');
   $('who').innerHTML=ME?`Signed in as <b>${esc(ME.name||'')}</b> (${esc(ME.role)}) <button id="logout" style="margin-left:8px">Sign out</button>`:'';
 }
-function renderAll(){lastScene='';renderScene();build();renderNow();renderBar();renderDay();renderBk();renderPrep();renderMoney();renderMore();renderCards();renderJournal();renderPhotosAdmin();renderStatus();renderReminders();renderRecap();renderBrief();renderTools();renderGifts();renderApps();renderShopGuide();renderDocs();renderPay();renderOffline();$('aiBk').hidden=!isAdmin();$('bkRead').hidden=!isAdmin()}
+function renderAll(){lastScene='';renderScene();build();renderNow();renderBar();renderDay();renderBk();renderPrep();renderMoney();renderMore();renderCards();renderJournal();renderPhotosAdmin();renderStatus();renderReminders();renderRecap();renderBrief();renderTools();renderGifts();renderApps();renderShopGuide();renderDocs();renderPay();renderOffline();renderTracker();$('aiBk').hidden=!isAdmin();$('bkRead').hidden=!isAdmin()}
 
 function route(toTop){
   const signed=!!LS.get('jt-cache',null)&&!!ME;
@@ -1139,6 +1140,81 @@ $('offPrep').addEventListener('click',async()=>{const m=$('offMsg'),b=$('offPrep
     const t=offTicks();t.ready=true;LS.set('jt-offt',t);m.textContent='Done. This phone is ready for offline.'}catch(e){m.textContent='Stopped: '+(e.message||e)+'. Try again on Wi-Fi.'}
   b.disabled=false;renderOffline()});
 $('phQ').addEventListener('input',()=>{const q=$('phQ').value.trim().toLowerCase();document.querySelectorAll('#phrases .ph').forEach(r=>{r.hidden=!!q&&!r.textContent.toLowerCase().includes(q)})});
+
+// ---------- running late: change today ----------
+const addHM=(t,m)=>{const[h,mi]=t.split(':').map(Number);let x=((h*60+mi+m)%1440+1440)%1440;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
+function isFixed(s,date){if(['flight','work'].includes(s.kind)||s.fixed)return true;if(/airport|changi|haneda|\bKIX\b|departure|immigration/i.test((s.title||'')+' '+(s.place||''))&&s.kind!=='see')return true;if(/\b(TR|MM|FD)\d{3}\b|shinkansen|bullet train|humsafar|bus to|flight|check-?in|check-?out/i.test(s.title||''))return true;
+  return bkFor(date).some(b=>b.time&&b.time===s.start&&b.type!=='hotel')}
+function skipped(){return LS.get('jt-skip',{})||{}}
+function shiftToday(fromId,delta,extendId){const date=todayJ(),d=DAYS.find(x=>x.date===date);if(!d)return {msg:'No plan for today.'};
+  const orig=JSON.parse(JSON.stringify(d.stops||[]));const und=LS.get('jt-undo',{})||{};if(!und[date])und[date]=orig;LS.set('jt-undo',und);
+  const list=JSON.parse(JSON.stringify(orig)).sort((a,b)=>sortKey(a)-sortKey(b));let on=false,stopAt=null,moved=0,lastEnd=null,clash=[];
+  for(const s of list){if(extendId&&s.id===extendId){s.end=addHM(s.end,delta);lastEnd=s;on=true;continue}
+    if(!on&&s.id===fromId)on=true;if(!on||DONE[s.id])continue;
+    if(isFixed(s,date)){stopAt=s;break}
+    s.start=addHM(s.start,delta);s.end=addHM(s.end,delta);moved++;lastEnd=s}
+  if(stopAt&&lastEnd&&sortKey({start:lastEnd.end})>sortKey(stopAt)){clash=list.filter(s=>!DONE[s.id]&&!isFixed(s,date)&&sortKey(s)<sortKey(stopAt)&&sortKey({start:s.end})>sortKey(stopAt))}
+  saveDay(date,list);
+  let msg=`${extendId?'Extended current stop and moved':'Moved'} ${moved} stop${moved===1?'':'s'} by ${delta} min.`;
+  if(stopAt)msg+=` ${stopAt.title} at ${stopAt.start} stays fixed.`;
+  if(clash.length)msg+=` ⚠️ ${clash.map(c=>c.title).join(', ')} now run${clash.length===1?'s':''} into it. Consider skipping ${clash[clash.length-1].title}.`;
+  return {msg,clash}}
+function lateHtml(nx,at,lateBy){const date=todayJ(),und=(LS.get('jt-undo',{})||{})[date];const adm=isAdmin();
+  const sug=Math.max(5,Math.ceil(Math.max(0,lateBy)/5)*5);
+  let h=`<details class="trk-row" id="lateBox" ${lateBy>5?'open':''}><summary><b>Running late? Change today</b>${lateBy>5?` <span class="small" style="color:#ff7a63">about ${lateBy} min behind</span>`:''}</summary><div style="margin-top:8px">`;
+  if(nx)h+=`<div class="row"><button data-skip="${esc(nx.id)}">Skip ${esc(nx.title)}</button></div>`;
+  if(adm){if(nx)h+=`<div class="small" style="margin-top:8px">Push rest of today:</div><div class="row">${[...new Set([sug,15,30,60])].sort((a,b)=>a-b).map(m=>`<button data-push="${m}" data-from="${esc(nx.id)}"${m===sug&&lateBy>5?' class="pri"':''}>+${m} min</button>`).join('')}</div>`;
+    if(at&&!isFixed(at,date))h+=`<div class="small" style="margin-top:8px">Stay longer at ${esc(at.title)}:</div><div class="row">${[15,30,60].map(m=>`<button data-stay="${m}" data-at="${esc(at.id)}">+${m} min</button>`).join('')}</div>`;
+    if(und)h+=`<div class="row" style="margin-top:8px"><button data-undoday="1">Undo today's changes</button></div>`;
+    h+='<p class="small mute" style="margin:8px 0 0">Flights, trains, booked tickets and work blocks never move. Only today changes; syncs to both phones.</p>'}
+  else h+='<p class="small mute" style="margin:8px 0 0">Only Sunil can move times. You can skip a stop.</p>';
+  h+=`<div id="lateMsg" class="small" style="margin-top:6px"></div></div></details>`;return h}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!ME)return;
+  if(t.dataset.skip){const id=t.dataset.skip,sk=skipped();sk[id]=1;LS.set('jt-skip',sk);if(!DONE[id])queue({t:'done',op:'up',key:id,row:{stop_id:id,by:ME.id,at:new Date().toISOString()}});setTimeout(renderTracker,50);return}
+  if(t.dataset.push&&isAdmin()){const r=shiftToday(t.dataset.from,+t.dataset.push);setTimeout(()=>{renderTracker();const m=$('lateMsg');if(m)m.textContent=r.msg;const b=$('lateBox');if(b)b.open=true},60);return}
+  if(t.dataset.stay&&isAdmin()){const at=t.dataset.at,r=shiftToday(null,+t.dataset.stay,at);setTimeout(()=>{renderTracker();const m=$('lateMsg');if(m)m.textContent=r.msg;const b=$('lateBox');if(b)b.open=true},60);return}
+  if(t.dataset.undoday&&isAdmin()){const date=todayJ(),und=LS.get('jt-undo',{})||{};if(und[date]){saveDay(date,und[date]);delete und[date];LS.set('jt-undo',und)}
+    const sk=skipped();Object.keys(sk).filter(k=>k.startsWith(date)).forEach(k=>{delete sk[k];if(DONE[k])queue({t:'done',op:'del',key:k})});LS.set('jt-skip',sk);
+    setTimeout(()=>{renderTracker();const m=$('lateMsg');if(m)m.textContent='Today is back to the original plan.'},60);return}
+});
+
+// ---------- live tracker ----------
+const hm=(ms,tz)=>new Date(ms+(OFF[tz||'JST']||540)*6e4).toISOString().slice(11,16);
+const travelMin=km=>km<1.5?Math.max(2,Math.round(km/4.5*60)):Math.round(10+km/25*60);
+const travelHow=km=>km<1.5?'walk':'by train or taxi';
+let TRK=null,TRKT=null;
+function trkOn(){return TRK!=null}
+function renderTracker(){const box=$('trkBody');if(!box)return;$('trkBtn').textContent=trkOn()?'Stop live tracking':'Start live tracking';
+  const n=Date.now(),td=todayJ(),ds=stops.filter(s=>s.date===td);
+  if(!ds.length){box.innerHTML='<p class="small mute">No plan for today.</p>';return}
+  let h='';
+  // where am I
+  if(POS){const near=ds.filter(s=>s.lat).map(s=>[s,kmBetween(POS,s)]).sort((a,b)=>a[1]-b[1])[0];
+    const at=near&&near[1]<0.4&&!['move','flight'].includes(near[0].kind)?near[0]:null;
+    h+=`<div class="trk-row"><b>📍 Where you are</b><div class="small">${at?`At <b>${esc(at.title)}</b> (${esc(at.place)})`:near?`${near[1]<1?Math.round(near[1]*1000)+' m':near[1].toFixed(1)+' km'} from ${esc(near[0].place||near[0].title)}`:'Location found'} · ${hm(POS.at,ds[0].tz)}</div></div>`;
+    // next stop
+    const nx=ds.find(s=>!DONE[s.id]&&s.b>n&&s.lat&&s!==at&&!(at&&s.a<at.a));
+    let lateBy=0;if(nx){const km=kmBetween(POS,nx),tm=travelMin(km),leave=nx.a-tm*6e4,arrive=n+tm*6e4,diff=Math.round((arrive-nx.a)/6e4);lateBy=Math.max(lateBy,diff);
+      let st,cl;if(n>nx.a){st=`Should have started ${dur(n-nx.a)} ago. Go now: about ${tm} min ${travelHow(km)}.`;cl='bad'}
+      else if(leave<=n){st=diff>5?`Leave now. You'll arrive about ${diff} min late (${hm(arrive,nx.tz)}).`:`Leave now to arrive on time (${hm(arrive,nx.tz)}).`;cl=diff>5?'bad':'warn'}
+      else{st=`Leave by <b>${hm(leave,nx.tz)}</b> (in ${dur(leave-n)}) · about ${tm} min ${travelHow(km)}.`;cl='good'}
+      h+=`<div class="trk-row ${cl}"><b>⏭ Next: ${esc(nx.title)}</b><div class="small">Planned ${esc(nx.start)}–${esc(nx.end)} ${esc(nx.tz)} · ${km<1?Math.round(km*1000)+' m':km.toFixed(1)+' km'} away</div><div class="small">${st}</div><div class="row"><a class="btn" href="${esc(maps(nx))}" target="_blank" rel="noopener">Directions</a></div></div>`}
+    if(at&&!DONE[at.id]&&n>at.b){lateBy=Math.max(lateBy,Math.round((n-at.b)/6e4));h+=`<div class="trk-row bad"><b>⏰ Overdue here</b><div class="small">Plan was to leave ${esc(at.title)} at ${esc(at.end)}, ${dur(n-at.b)} ago.</div><div class="row"><button data-done="${esc(at.id)}">Mark ${esc(at.title)} done</button></div></div>`}
+    h+=lateHtml(nx,at,lateBy);
+  }else{h+='<p class="small mute">Tap Start live tracking. Uses GPS only, works without internet.</p>';const nx2=ds.find(s=>!DONE[s.id]&&s.a>n),cur=ds.find(s=>s.a<=n&&n<s.b&&!DONE[s.id]);h+=lateHtml(nx2,cur&&!['move','flight'].includes(cur.kind)?cur:null,cur&&n>cur.b?Math.round((n-cur.b)/6e4):0)}
+  // timeline
+  h+='<div style="margin-top:10px"><b class="small">Today</b>'+ds.map(s=>{let tag,col;
+    if(DONE[s.id]){tag=skipped()[s.id]?'Skipped':'Done';col=skipped()[s.id]?'var(--mute)':'#5ef2b0'}else if(n>=s.b){tag=s.kind==='move'||s.kind==='flight'?'Past':'Overdue '+dur(n-s.b);col=s.kind==='move'||s.kind==='flight'?'var(--mute)':'#ff7a63'}
+    else if(n>=s.a){tag='Now · '+dur(s.b-n)+' left';col='var(--cy)'}else{tag='In '+dur(s.a-n);col='var(--mute)'}
+    return `<div class="ex"><div class="small">${esc(s.start)} ${esc(s.title)}</div><div class="small" style="color:${col};white-space:nowrap">${esc(tag)}</div></div>`}).join('')+'</div>';
+  box.innerHTML=h}
+$('trkBtn').addEventListener('click',()=>{if(trkOn()){navigator.geolocation.clearWatch(TRK);TRK=null;clearInterval(TRKT);try{sessionStorage.removeItem('jt-trk')}catch(_){};renderTracker();return}
+  if(!('geolocation' in navigator)){$('trkMsg').textContent='Location not available.';return}
+  $('trkMsg').textContent='Finding you…';
+  TRK=navigator.geolocation.watchPosition(p=>{POS={lat:p.coords.latitude,lng:p.coords.longitude,at:Date.now()};$('trkMsg').textContent='';renderTracker();try{renderStatus()}catch(_){}},()=>{$('trkMsg').textContent='Could not get location. Check Location Services for Safari.'},{enableHighAccuracy:true,maximumAge:30000,timeout:20000});
+  TRKT=setInterval(renderTracker,30000);try{sessionStorage.setItem('jt-trk','1')}catch(_){};renderTracker()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-done]'))setTimeout(renderTracker,50)});
+try{if(sessionStorage.getItem('jt-trk'))setTimeout(()=>$('trkBtn').click(),500)}catch(_){}
 
 // ---------- start ----------
 const cache=LS.get('jt-cache',null);if(cache){useData(cache);$('load').hidden=true;renderAll()}
